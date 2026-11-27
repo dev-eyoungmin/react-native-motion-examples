@@ -1,0 +1,42 @@
+import type { ComponentType } from 'react';
+import BrassPlayer from './brass-player';
+import BubbleMachine from './bubble-machine';
+import Crumple from './crumple';
+import FlakeTree from './flake-tree';
+import FogGlass from './fog-glass';
+import HoneyPull from './honey-pull';
+import InkBrush from './ink-brush';
+import JellyKeys from './jelly-keys';
+import JellyPad from './jelly-pad';
+import JellyPress from './jelly-press';
+import ParticleMorph from './particle-morph';
+import SoapDrop from './soap-drop';
+import SoapFilm from './soap-film';
+import WallClimber from './wall-climber';
+
+export type Example = {
+  id: string;
+  title: string;
+  /** one line: what the finger does and what happens */
+  blurb: string;
+  /** the example is dark: the back control is drawn light */
+  dark?: boolean;
+  Screen: ComponentType;
+};
+
+export const EXAMPLES: Example[] = [
+  { id: 'bubble-machine', title: 'Bubble Machine', blurb: 'Press the button: the machine blows soap bubbles that drift up. Touch one to burst it.', dark: true, Screen: BubbleMachine },
+  { id: 'particle-morph', title: 'Particle Morph', blurb: 'A painting breaks into 230,400 particles that gather into the Eiffel Tower, Pisa or Big Ben.', dark: true, Screen: ParticleMorph },
+  { id: 'flake-tree', title: 'Flake Tree', blurb: 'From above, falling snow draws a snowflake. Then the view swings down: it is a Christmas tree of toy bricks. Pinch to look closer, tap to shake the snow off.', dark: true, Screen: FlakeTree },
+  { id: 'ink-brush', title: 'Ink Brush', blurb: 'A brush paints in ink on wet paper: an ensō, bamboo, an orchid, a landscape. Paint with your finger too.', Screen: InkBrush },
+  { id: 'fog-glass', title: 'Fog Glass', blurb: 'A fogged-up bus window on a rainy night. Drag to squeegee it clear, shake off the water.', dark: true, Screen: FogGlass },
+  { id: 'crumple', title: 'Crumple', blurb: 'Hold a row and it crumples into a paper ball. Flick it into the bin to delete.', Screen: Crumple },
+  { id: 'brass-player', title: 'Brass Player', blurb: 'A music player built as a music box. Press Play, turn the cylinder by hand, tilt the phone.', Screen: BrassPlayer },
+  { id: 'soap-film', title: 'Soap Film', blurb: 'An undo toast that is a soap film: it drains as time runs out and bursts. Tilt or stir it.', dark: true, Screen: SoapFilm },
+  { id: 'jelly-press', title: 'Jelly Press', blurb: 'A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends.', Screen: JellyPress },
+  { id: 'soap-drop', title: 'Soap Drop', blurb: 'Clear all: hold to gather a drop of soap, let go and it sweeps the notifications away.', Screen: SoapDrop },
+  { id: 'honey-pull', title: 'Honey Pull', blurb: 'Pull to refresh with a honey bridge that stretches, snaps and drips.', Screen: HoneyPull },
+  { id: 'jelly-pad', title: 'Jelly Pad', blurb: 'A number pad whose digits fly out as jelly and stick together into one amount.', Screen: JellyPad },
+  { id: 'jelly-keys', title: 'Jelly Keys', blurb: 'A keyboard whose letters fly out as jelly, join into the word and set when you hit space.', Screen: JellyKeys },
+  { id: 'wall-climber', title: 'Wall Climber', blurb: 'Throw a sticky jelly man at the wall, then peel him off like a sticker.', Screen: WallClimber },
+];

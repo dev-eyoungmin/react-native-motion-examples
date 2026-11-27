@@ -1,0 +1,12 @@
+node_modules/
+ios/
+android/
+.expo/
+dist/
+*.log
+.DS_Store
+out/
+.claude/
+CLAUDE.md
+.env*
+*.mov

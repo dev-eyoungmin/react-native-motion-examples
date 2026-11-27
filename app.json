@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Motion Examples",
+    "slug": "rn-motion-examples",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.motionexamples.app",
+      "infoPlist": {
+        "UIStatusBarHidden": true,
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "ITSAppUsesNonExemptEncryption": false,
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "NSMotionUsageDescription": "Some examples react to how the phone is tilted."
+      }
+    },
+    "plugins": [
+      "react-native-webgpu",
+      "expo-asset",
+      "expo-audio"
+    ],
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    }
+  }
+}
