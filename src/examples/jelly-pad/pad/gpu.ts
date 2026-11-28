@@ -124,11 +124,12 @@ const field = (p: d.v2f) => {
 const bgAt = (p: d.v2f) => {
   'use gpu';
   const P = layout.$.P;
+  const ox = std.floor((P.res.x - BW) * 0.5);   // the design is centred; its flat edges clamp
   let ty = d.f32(p.y);
   if (p.y > SPLIT) {
     ty = p.y + (BH - P.res.y);
   }
-  return std.textureSampleLevel(layout.$.bg, layout.$.smp, d.vec2f(p.x / BW, ty / BH), 0).xyz;
+  return std.textureSampleLevel(layout.$.bg, layout.$.smp, d.vec2f((p.x - ox) / BW, ty / BH), 0).xyz;
 };
 
 /** the screen: background + pressed keys (+ a tap ring for captures) */

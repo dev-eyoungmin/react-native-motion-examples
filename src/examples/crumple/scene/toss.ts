@@ -68,7 +68,9 @@ export class Toss {
   onRest: () => void = () => {};
   onFeel: (what: 'pick' | 'in') => void = () => {};
   private touching = false; private fresh = false; private px = 0; private py = 0; private cand = -1; private down = 0;
-  private lx = 0; private ly = 0; private vx = 0; private vy = 0;
+  private lx = 0; private ly = 0;
+  /** recent finger samples (x, y, ms), for the speed at release */
+  private trail: [number, number, number][] = [];
   /** where the ball gathers: above the finger (where the finger was, once it is let go); how it has rolled */
   private ax = 0; private ay = 0; private roll: Quat = [0, 0, 0, 1];
   // the throw: its clock and how long it takes; where from; how far across; the rise and fall (y = y0 + A t + B t^2
@@ -84,10 +86,12 @@ export class Toss {
   private rowAt(y: number) { const k = Math.floor((y - TOP) / ROW); return y >= TOP && TOP + k * ROW < this.h ? k : -1; }
 
   press(x: number, y: number) {
-    this.fx = x; this.fy = y; this.px = x; this.py = y; this.lx = x; this.ly = y; this.vx = 0; this.vy = 0; this.touching = true; this.fresh = true;
+    this.fx = x; this.fy = y; this.px = x; this.py = y; this.lx = x; this.ly = y; this.touching = true; this.fresh = true;
+    this.trail = [[x, y, performance.now()]]; this.cand = this.rowAt(y);
   }
   move(x: number, y: number) {
     this.fx = x; this.fy = y;
+    this.trail.push([x, y, performance.now()]); if (this.trail.length > 12) this.trail.shift();
     if (this.phase === 'press' && Math.hypot(x - this.px, y - this.py) > 10) this.phase = 'idle';    // it was not a press
   }
   release() {
@@ -95,8 +99,12 @@ export class Toss {
     this.touching = false; this.fresh = false;
     if (this.phase === 'press') this.phase = 'idle';
     else if (this.phase === 'held') {
-      const bx = this.binX - this.fx, by = this.binY - this.fy, far = Math.hypot(bx, by), sp = Math.hypot(this.vx, this.vy);
-      const towards = sp > 1 && far > 1 ? (this.vx * bx + this.vy * by) / (sp * far) : 0;
+      // velocity over the last ~80 ms, from the oldest sample in the window to where the finger is now
+      const now = performance.now(), o = this.trail.find((p) => now - p[2] <= 80);
+      const dtv = o ? Math.max(0.016, (now - o[2]) / 1000) : 1;
+      const vx = o ? (this.fx - o[0]) / dtv : 0, vy = o ? (this.fy - o[1]) / dtv : 0;
+      const bx = this.binX - this.fx, by = this.binY - this.fy, far = Math.hypot(bx, by), sp = Math.hypot(vx, vy);
+      const towards = sp > 1 && far > 1 ? (vx * bx + vy * by) / (sp * far) : 0;
       // carried onto the bin and let go there: what counts is where the ball is (above the finger), anywhere over the
       // bin's mouth or its side, with a margin for the ball itself
       const ox = this.fx - this.binX, oy = this.fy - ABOVE - this.binY;
@@ -122,17 +130,15 @@ export class Toss {
 
   step(dt: number) {
     const mx = this.fx - this.lx, my = this.fy - this.ly;
-    if (this.touching && dt > 0) {
-      const k = 1 - Math.exp(-dt / 0.04);
-      this.vx += (mx / dt - this.vx) * k; this.vy += (my / dt - this.vy) * k;
-      this.lx = this.fx; this.ly = this.fy;
-    }
+    if (this.touching) { this.lx = this.fx; this.ly = this.fy; }
     // a finger newly down: on a row, it may be about to pick it up. It need not wait for the bin to go: once the
     // last ball lies in it, that row is done with
     if (this.fresh && this.phase === 'in' && this.landed && this.shift >= 1) { this.onGone(this.row); this.end(); }
     if (this.fresh && this.phase === 'idle') {
-      this.fresh = false; this.cand = this.rowAt(this.py);
-      if (this.cand >= 0 && Math.hypot(this.fx - this.px, this.fy - this.py) <= 10) { this.phase = 'press'; this.down = 0; }
+      this.fresh = false;
+      // the finger may have drifted while the last throw ended: the press is where it rests now
+      if (Math.hypot(this.fx - this.px, this.fy - this.py) > 10) { this.px = this.fx; this.py = this.fy; this.cand = this.rowAt(this.fy); }
+      if (this.cand >= 0) { this.phase = 'press'; this.down = 0; }
     }
     if (this.phase === 'press') {
       this.down += dt;

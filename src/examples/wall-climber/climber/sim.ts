@@ -69,6 +69,7 @@ export type Body = {
 type Held = { b: Body; i: number; sx: number; sy: number; ox: number; oy: number; tz: number; t0: number };
 /** what the renderer needs per figure (reused arrays): caps 8 per capsule, ex 4 per capsule, face = head centre xy + head up xy */
 export type BodyDraw = { caps: Float64Array; ex: Float64Array; color: number; facing: number; face: Float64Array };
+const SUBH = 1 / 240, MAXSUB = 8;   // fixed physics substep; the per-substep damping constants below are tuned for it
 const NCB = BONES.length + STRANDS;
 
 export class ClimberSim {
@@ -96,9 +97,12 @@ export class ClimberSim {
       timer: 0, keepY: 0, gone: false, slapT: -9, flips: 0, looseT: 0, lastAct: 0, th: 0, om: 0, yh: 0, printed: BONES.map(() => false),
       rp: new Float64Array(POSE.length * 4), dr: this.newDraw(id, 0),
     });
-    while (this.bodies.length > 3) {
-      const k = this.bodies.findIndex((b) => !this.held || b !== this.held.b);
-      this.bodies.splice(k, 1);
+    // over 3 live figures: the oldest settled one lets go and falls away (removed once off-screen)
+    for (let live = this.bodies.filter((b) => b.phase !== 'fall').length; live > 3; live--) {
+      const o = this.bodies.find((b) => b.phase !== 'fall' && b.phase !== 'flying' && (!this.held || b !== this.held.b));
+      if (!o) break;
+      o.nodes.forEach((_, i) => this.unstick(o, i, 3));
+      o.phase = 'fall';
     }
   }
 
@@ -120,11 +124,18 @@ export class ClimberSim {
     }
   }
 
+  private acc = 0;
+  /** fixed 1/240 s substeps off an accumulator (a sub-substep remainder carries over), at most 8 per frame, advanced in chunks of <= 4 */
   step(dt: number) {
-    if (dt > 1 / 40) { const n = Math.ceil(dt * 60); for (let k = 0; k < n; k++) this.step(dt / n); return; }   // stiff springs: keep steps small
+    this.acc += dt;
+    let n = Math.min(MAXSUB, Math.floor(this.acc / SUBH + 1e-6));
+    this.acc = n === MAXSUB ? 0 : Math.max(0, this.acc - n * SUBH);
+    while (n > 0) { const m = Math.min(n, 4); this.advance(m * SUBH, m); n -= m; }   // stiff springs: keep steps small
+  }
+  private advance(dt: number, sub: number) {
     this.t += dt;
     if (this.held && !this.bodies.includes(this.held.b)) this.held = null;
-    for (const b of this.bodies) this.stepBody(b, dt);
+    for (const b of this.bodies) this.stepBody(b, dt, sub);
     const bs = this.bodies; let j = 0;   // drop the gone ones in place
     for (let i = 0; i < bs.length; i++) if (!bs[i].gone) bs[j++] = bs[i];
     bs.length = j;
@@ -175,7 +186,7 @@ export class ClimberSim {
   }
 
   // ---------------------------------------------------------------- the body
-  private stepBody(b: Body, dt: number) {
+  private stepBody(b: Body, dt: number, sub: number) {
     if (b.phase === 'flying') {
       const f = b.flight!;
       f.z = Math.min(1, f.z + dt / 0.38);
@@ -212,7 +223,7 @@ export class ClimberSim {
       }
     }
 
-    const sub = 4, h = dt / sub, h2 = h * h;
+    const h = SUBH, h2 = h * h;
     const held = this.held && this.held.b === b ? this.held : null, hi = held ? held.i : -1, links = b.links;
     // walking step: the peeled part folds over the hinge line like a page. The fold angle runs like a falling flap — a
     // slow sticky start (the peel), then gravity takes it (θ'' = 0.8 + 18 sin θ) — and every peeled node is pulled by a

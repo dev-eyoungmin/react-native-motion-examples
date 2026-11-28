@@ -42,6 +42,8 @@ class Toast {
   dueSteps = 0;
   burstR = -1; burstAt = { x: 0, y: 0 }; seed = 1;
   appear = 0;               // 0..1, fades in
+  slow = 1;                 // drain rate, eased between 0.3 (stirred) and 1
+  next: number | null = null;   // seed of a film to start once the burst in progress is over
   grav = { x: 0, y: 1 };    // in the toast's plane, x right, y down
   tiltTo = { x: 0, y: 1 };
   stir = { on: false, x: 0, y: 0, dx: 0, dy: 0, speed: 0, t: 0 };
@@ -111,8 +113,7 @@ function FilmToast({ toast, width, bottom, onUndo }: { toast: Toast; width: numb
           raf = requestAnimationFrame(loop);
           if (!active) return;
           if (toast.phase !== was) {
-            if (toast.phase === 'on' && was !== 'burst') { film.reset(toast.seed); shown.value = withTiming(1, { duration: 220, easing: EASE }); textA.value = withTiming(1, { duration: 220 }); }
-            if (toast.phase === 'on' && was === 'burst') { film.reset(toast.seed); shown.value = 1; textA.value = withTiming(1, { duration: 160 }); }
+            if (toast.phase === 'on') { film.reset(toast.seed); shown.value = withTiming(1, { duration: 220, easing: EASE }); textA.value = withTiming(1, { duration: 220 }); }
             was = toast.phase;
           }
           if (toast.phase === 'off') return;
@@ -122,7 +123,8 @@ function FilmToast({ toast, width, bottom, onUndo }: { toast: Toast; width: numb
           const gl = Math.hypot(toast.grav.x, toast.grav.y) || 1;
           const st = toast.stir;
           const stirring = st.on && now - st.t < 120 && st.speed > 40;
-          const slow = stirring ? 0.3 : 1;                                   // stirred film drains slower: thick film mixed up
+          toast.slow += ((stirring ? 0.3 : 1) - toast.slow) * (1 - Math.exp(-dt / 0.15));   // stirred film drains slower: thick film mixed up
+          const slow = toast.slow;
           if (toast.phase === 'on') {
             toast.life += dt * slow;
             toast.appear = Math.min(1, toast.appear + dt / 0.22);
@@ -143,7 +145,7 @@ function FilmToast({ toast, width, bottom, onUndo }: { toast: Toast; width: numb
           }
           if (toast.phase === 'burst') {
             toast.burstR += dt * 900;                                            // the rim runs at a few metres a second
-            if (toast.burstR > width * 1.2) { toast.phase = 'off'; toast.burstR = -1; toast.onGone(); }
+            if (toast.burstR > width * 1.2) { toast.phase = 'off'; toast.burstR = -1; toast.onGone(); if (toast.next !== null) { toast.start(toast.next); toast.next = null; } }
           }
           film.draw(ctx!.getCurrentTexture().createView(), {
             size: d.vec4f(width, TH, pr, TR),
@@ -253,8 +255,11 @@ export default function SoapFilm() {
     });
     setEntering(-1);
     seed.current += 1;
-    if (toast.phase === 'on') toast.burst();
-    setTimeout(() => toast.start(seed.current), toast.phase === 'burst' ? 160 : 0);
+    toast.burst();                                  // no-op unless a film is on
+    if (toast.phase === 'burst') {                  // the new film waits for the ring to finish opening
+      const sd = seed.current; toast.next = sd;
+      setTimeout(() => { if (toast.next === sd) { toast.next = null; toast.start(sd); } }, 1500);   // fallback if the loop is not running
+    } else toast.start(seed.current);
     void Haptics.selectionAsync();
   }, [toast]);
   const onUndo = useCallback(() => {

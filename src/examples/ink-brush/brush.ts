@@ -115,7 +115,7 @@ export type Dab = { x: number; y: number; r: number; ink: number; water: number;
 /** paints a list of strokes in order, at their own speed; out come the dabs each frame */
 export class Painter {
   private strokes: { s: Stroke; cum: number[]; len: number; seed: number }[] = [];
-  private k = 0; private at = 0; private wait = 0;
+  private k = 0; private at = 0; private wait = 0; private carry = 0;
   constructor(strokes: Stroke[]) {
     this.strokes = strokes.map((s, i) => {
       const cum = [0];
@@ -130,8 +130,8 @@ export class Painter {
     if (this.wait > 0) { this.wait -= dt; return; }
     const st = this.strokes[this.k];
     const from = this.at, to = Math.min(st.len, this.at + st.s.speed * dt);
-    let pos = from;
-    while (pos <= to) {
+    let pos = from + this.carry;   // the dab spacing runs on across frames
+    while (pos < to || (pos <= to && to >= st.len)) {
       const t = st.len > 0 ? pos / st.len : 1;
       let j = 1; while (j < st.cum.length - 1 && st.cum[j] < pos) j++;
       const a = st.s.pts[j - 1], b = st.s.pts[j], seg = st.cum[j] - st.cum[j - 1] || 1, f = (pos - st.cum[j - 1]) / seg;
@@ -139,7 +139,7 @@ export class Painter {
       out.push({ x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, r: w, ink: ld, water: st.s.wash ? st.s.water * (1 - 0.5 * t) : st.s.water * Math.pow(ld, 1.5), dx: (b[0] - a[0]) / seg, dy: (b[1] - a[1]) / seg, seed: st.seed });
       pos += Math.max(cell * 0.7, w * 0.3);
     }
-    this.at = to;
-    if (to >= st.len) { this.k++; this.at = 0; this.wait = st.s.pause; }
+    this.at = to; this.carry = pos - to;
+    if (to >= st.len) { this.k++; this.at = 0; this.carry = 0; this.wait = st.s.pause; }
   }
 }

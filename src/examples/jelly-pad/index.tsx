@@ -10,13 +10,13 @@ import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { tgpu } from 'typegpu';
 import { loadBytes } from '../../shared/assets';
-import { PadSim } from './pad/sim';
+import { PadSim, MIN_H } from './pad/sim';
 import { JellyRenderer } from './pad/gpu';
 
 export default function JellyPad() {
   const { width, height } = useWindowDimensions();
-  const k = 1080 / width;
-  const dims = useMemo(() => ({ W: 1080, H: Math.round(height * k) }), [width, height]);
+  const k = Math.max(1080 / width, MIN_H / height);   // short screens get extra width: the 1080 design is centred in it
+  const dims = useMemo(() => ({ W: Math.round(width * k), H: Math.round(height * k) }), [width, height, k]);
   const canvas = useRef<CanvasRef>(null);
   const sim = useRef<PadSim | null>(null);
   const [err, setErr] = useState('');

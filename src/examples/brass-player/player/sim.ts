@@ -38,7 +38,7 @@ export class PlayerSim {
   btns: Btn[];
   notes: Note[] = [];
   tap = { x: 0, y: 0, a: 0, down: false };
-  private drag: { y: number; d: number } | null = null;
+  private drag: { y: number; d: number; acc: number; idle: number } | null = null;
   private seed = 7;
   private rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
 
@@ -61,11 +61,11 @@ export class PlayerSim {
       const b = this.btns[i];
       if (Math.hypot(x - b.x, y - b.y) < b.r + 12) { b.held = true; this.events.push({ t: this.t, k: 'press', i, v: 1 }); return; }
     }
-    if (x > C.x0 - 20 && x < C.x1 + 20 && Math.abs(y - C.cy) < C.R + 30) this.drag = { y, d: 0 };
+    if (x > C.x0 - 20 && x < C.x1 + 20 && Math.abs(y - C.cy) < C.R + 30) this.drag = { y, d: 0, acc: 0, idle: 0 };
   }
   move(x: number, y: number) {
     this.tap.x = x; this.tap.y = y;
-    if (this.drag) { this.drag.d -= (y - this.drag.y) / C.R; this.drag.y = y; }   // the front of the cylinder follows the finger
+    if (this.drag && y !== this.drag.y) { this.drag.d -= (y - this.drag.y) / C.R; this.drag.y = y; }   // the front of the cylinder follows the finger
   }
   up() {
     this.tap.down = false; this.drag = null;
@@ -104,8 +104,10 @@ export class PlayerSim {
     }
     const prev = this.rot;
     if (this.drag) {
-      this.rot += this.drag.d;
-      this.omega += (this.drag.d / Math.max(dt, 1e-4) - this.omega) * 0.5; this.drag.d = 0;
+      const g = this.drag; g.acc += dt; this.rot += g.d;
+      if (g.d !== 0) {                                                 // a pointer delta: speed over the time since the last one
+        this.omega += (g.d / Math.max(g.acc, 1e-4) - this.omega) * (1 - Math.exp(-g.acc / 0.05)); g.d = 0; g.acc = 0; g.idle = 0;
+      } else if ((g.idle += dt) > 0.06) { this.omega *= Math.exp(-dt / 0.05); g.acc = dt; }   // no event for a while: the finger is held still
     } else {
       const to = this.playing ? this.omega0 : 0, tau = this.playing ? 0.16 : 0.26;
       this.omega += (to - this.omega) * (1 - Math.exp(-dt / tau));

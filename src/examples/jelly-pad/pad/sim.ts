@@ -16,6 +16,10 @@ const DOLLAR = 0.54, DOLLAR_GAP = 0.07;
 const GOO_DIGIT = 48, GOO_COMMA = 70, GOO_PULSE = 40;   // smooth-min range (frame units): how far a neck reaches
 const MAX_INT = 7;
 const SET = 0.24;                     // seconds for a digit to set into ink
+const STAGGER = 0.035;                // delay between digits setting
+const HOLD = 1.2, FADE = 0.35;        // after Send: the set amount stays, then fades out and the pad resets
+/** smallest design height (frame units) that keeps the top block clear of the bottom-anchored keys */
+export const MIN_H = LAYOUT.splitY + LAYOUT.H - Math.min(...LAYOUT.keys.map((k) => k.r[1]));
 
 export interface Letter {
   ch: string; gi: number; adv: number;
@@ -44,17 +48,19 @@ export class PadSim {
   private commas = new Map<number, Letter>();    // keyed by the number of integer digits to their right (3, 6)
   private loose: Letter[] = [];                  // popped digits falling away
   private dollar: Letter;
-  private zero: Letter | null;                   // the "$0" placeholder
+  private zero: Letter;                          // the "$0" placeholder: always exists, shrinks away while there is a value
   private presses: { r: readonly number[]; t: number }[] = [];
   private rnd = mulberry(11);
   private uid = 100;
   private sending = -1;
   private inkA = 0.28;
   private off: number;
+  private ox: number;
   W: number; H: number;
 
   constructor(W: number, H: number) {
     this.W = W; this.H = H; this.off = H - LAYOUT.H;   // the pad is anchored to the bottom of the screen
+    this.ox = (W - LAYOUT.W) >> 1;   // the 1080 design is centred in a wider frame
     this.dollar = this.make('$', 0, 0); this.dollar.ink = 1;
     this.zero = this.make('0', 0, 0); this.zero.ink = 1;
     this.layout(true);
@@ -69,7 +75,7 @@ export class PadSim {
     };
   }
 
-  private rect(r: readonly number[]) { return [r[0], r[1] + this.off, r[2], r[3] + this.off] as const; }
+  private rect(r: readonly number[]) { return [r[0] + this.ox, r[1] + this.off, r[2] + this.ox, r[3] + this.off] as const; }
 
   /** frame → kind of key under the point */
   keyAt(x: number, y: number): string | null {
@@ -93,7 +99,7 @@ export class PadSim {
     for (const c of this.commas.values()) a.push(c);
     for (const l of this.loose) a.push(l);
     a.push(this.dollar);
-    if (this.zero) a.push(this.zero);
+    if (this.zero.sz > 0.03 || !this.value) a.push(this.zero);
     return a;
   }
 
@@ -117,7 +123,7 @@ export class PadSim {
   }
 
   private add(ch: string, r: readonly number[], extraT: number) {
-    this.value += ch; this.zero = null;
+    this.value += ch;
     const l = this.make(ch, (r[0] + r[2]) / 2, r[1] + (r[3] - r[1]) * 0.4);
     l.sz = 0.3; l.st = 'fly'; l.va = (this.rnd() - 0.5) * 8; l.goo = GOO_DIGIT + GOO_PULSE;
     this.digits.push(l);
@@ -129,6 +135,9 @@ export class PadSim {
     this.events.push('key');
     if (this.over) this.deny();
   }
+
+  /** the placeholder regrows in its slot (its size spring does the easing) */
+  private showZero() { const z = this.zero; z.x = z.tx; z.y = z.ty; z.vx = z.vy = 0; }
 
   private tint() { const h = this.over ? 1 : 0; for (const l of this.row()) l.hue = h; }
 
@@ -145,11 +154,16 @@ export class PadSim {
     l.vx = (this.rnd() - 0.5) * 900; l.vy = -1300 - this.rnd() * 400; l.va = (this.rnd() - 0.5) * 16; l.sv = 6;
     this.loose.push(l);
     if (this.value === '0') return this.backspace();      // "0." minus the point: drop the lone zero too
-    if (!this.value) { this.zero = this.make('0', 0, 0); this.zero.ink = 1; }
     this.layout();
-    if (this.zero) { this.zero.x = this.zero.tx; this.zero.y = this.zero.ty; this.zero.sz = this.zero.szT; }
+    if (!this.value) this.showZero();
     this.tint();
     this.events.push('pop');
+  }
+
+  /** back to the initial "$0" once the sent amount has faded */
+  private reset() {
+    this.sending = -1; this.value = ''; this.digits.length = 0; this.commas.clear();
+    this.layout(); this.showZero(); this.tint();
   }
 
   private send() {
@@ -164,10 +178,11 @@ export class PadSim {
     const dot = this.value.indexOf('.'), intLen = dot < 0 ? this.value.length : dot;
     const row: { l: Letter; w: number; fresh: boolean }[] = [];
     const need = new Set<number>();
-    for (const [i, l] of (this.zero ? [this.zero] : this.digits).entries()) {
+    const empty = !this.value;
+    for (const [i, l] of (empty ? [this.zero] : this.digits).entries()) {
       row.push({ l, w: l.adv + LS, fresh: false });
       const right = intLen - 1 - i;
-      if (!this.zero && right > 0 && right % 3 === 0) {
+      if (!empty && right > 0 && right % 3 === 0) {
         need.add(right);
         let c = this.commas.get(right), fresh = false;
         if (!c) { c = this.make(',', 0, 0); c.comma = true; c.sz = 0.05; c.goo = GOO_COMMA; c.hue = l.hue; this.commas.set(right, c); fresh = true; }
@@ -178,7 +193,8 @@ export class PadSim {
     for (const [k, c] of this.commas) if (!need.has(k)) { c.dying = true; c.szT = 0; }
     const wEm = row.reduce((s, r) => s + r.w, 0) + DOLLAR * this.dollar.adv + DOLLAR_GAP;
     const sc = Math.min(1, LAYOUT.maxW / (wEm * JEM)), em = JEM * sc;
-    let x = this.W / 2 - (wEm * em) / 2;
+    if (!empty) this.zero.szT = 0;
+    let x = this.ox + LAYOUT.W / 2 - (wEm * em) / 2;
     const y = LAYOUT.amountY;
     this.dollar.tx = x + (DOLLAR * this.dollar.adv * em) / 2; this.dollar.ty = y - 0.13 * em; this.dollar.szT = sc * DOLLAR;
     x += (DOLLAR * this.dollar.adv + DOLLAR_GAP) * em;
@@ -211,7 +227,7 @@ export class PadSim {
   private sub(dt: number) {
     this.t += dt;
     const kRow = Math.max(170, 320 - 20 * this.digits.length), cRow = 2 * 0.42 * Math.sqrt(kRow);   // heavier = slower
-    this.inkA += ((this.zero ? 0.28 : 1) - this.inkA) * Math.min(1, dt * 14);
+    this.inkA += ((this.value ? 1 : 0.28) - this.inkA) * Math.min(1, dt * 14);
     const all = this.all();
     for (let i = 0; i < all.length; i++) {
       const l = all[i];
@@ -235,9 +251,12 @@ export class PadSim {
         l.alpha = clamp01(1 - (l.t - 0.35) / 0.35);
       }
     }
+    this.zero.alpha = clamp01(this.zero.sz / 0.5);
     if (this.sending >= 0) {
-      this.digits.forEach((l, i) => { l.ink = clamp01((this.t - this.sending - i * 0.035) / SET); if (l.ink >= 1) { l.a = 0; l.s = 1; } });
-      for (const c of this.commas.values()) c.ink = clamp01((this.t - this.sending) / SET);
+      const out = clamp01((this.t - this.sending - SET - STAGGER * this.digits.length - HOLD) / FADE);
+      this.digits.forEach((l, i) => { l.ink = clamp01((this.t - this.sending - i * STAGGER) / SET); l.alpha = 1 - out; if (l.ink >= 1) { l.a = 0; l.s = 1; } });
+      for (const c of this.commas.values()) { c.ink = clamp01((this.t - this.sending) / SET); c.alpha = 1 - out; }
+      if (out >= 1) this.reset();
     }
     for (const [k, c] of this.commas) if (c.dying && c.sz < 0.08) this.commas.delete(k);
     const lo = this.loose; let j = 0;

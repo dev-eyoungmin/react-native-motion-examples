@@ -22,7 +22,7 @@ const JelP = d.struct({
 const RenP = d.struct({
   size: d.vec4f,     // canvas (pt), device pixels a point, time
   slab: d.vec4f,
-  slab2: d.vec4f,    // corner radius, shoulder, which label (0 send, 1 sent), -
+  slab2: d.vec4f,    // corner radius, shoulder, label mix (0 send .. 1 sent), -
   finger: d.vec4f,   // x, y, shown 0..1 (a touch marker for recordings), -
   grid: d.vec4f,     // cells across, down, -, -
 });
@@ -153,10 +153,7 @@ const labelAt = tgpu.fn([d.vec2f], d.f32)((p) => {
     return 0;
   }
   const i = ly * w + lx;
-  if (R.slab2.z > 0.5) {
-    return renL.$.sent[i];
-  }
-  return renL.$.send[i];
+  return std.mix(renL.$.send[i], renL.$.sent[i], R.slab2.z);
 });
 const PAGE = d.vec3f(0.949, 0.949, 0.969);
 

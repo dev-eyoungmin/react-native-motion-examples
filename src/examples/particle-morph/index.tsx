@@ -27,7 +27,7 @@ const STEP = 1 / 120;
 const TUNE = { swirl: 0.55, ribbons: 0.9, drag: 1.4, pull: 26, kick: 0.5, lift: 0.22, spin: 0.32 };
 
 type State = {
-  mode: 0 | 1; since: number; spin: number; dragging: boolean; kick: number; tapX: number; tapY: number;
+  mode: 0 | 1; since: number; spin: number; rate: number; dragging: boolean; kick: number; tapX: number; tapY: number;
   radius: number; amount: number;
 };
 
@@ -36,7 +36,7 @@ export default function ParticleMorph() {
   const ins = useSafeAreaInsets();
   const canvas = useRef<CanvasRef>(null);
   const engine = useRef<Engine | null>(null);
-  const st = useRef<State>({ mode: 0, since: 100, spin: 0, dragging: false, kick: 0, tapX: 0, tapY: 0, radius: 0.3, amount: 0 }).current;
+  const st = useRef<State>({ mode: 0, since: 100, spin: 0, rate: 0, dragging: false, kick: 0, tapX: 0, tapY: 0, radius: 0.3, amount: 0 }).current;
   const [place, setPlace] = useState<LandmarkId>('eiffel');
   const [picture, setPicture] = useState<PictureId>('pearl');
   const [mode, setMode] = useState<0 | 1>(0);
@@ -70,17 +70,20 @@ export default function ParticleMorph() {
         const ctxR = ctx;
         const sp = { a: d.vec4f(), b: d.vec4f(), c: d.vec4f(TUNE.swirl, TUNE.ribbons, TUNE.drag, TUNE.pull), e: d.vec4f(cell, MID_Y, 0, 0) };
         const rp = { cam: d.vec4f(), look: d.vec4f() };
-        let last = performance.now(), due = 0, time = 0;
+        let last = performance.now(), time = 0;
         const loop = () => {
           if (!alive) return;
           const now = performance.now();
           const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;
           time += dt; st.since += dt;
-          if (st.mode === 1 && !st.dragging) st.spin += TUNE.spin * dt * Math.min(1, Math.max(0, st.since - 2.2));
+          // the turn eases in (after the morph, and again after a drag) rather than starting at full speed
+          const turn = st.mode === 1 && !st.dragging ? Math.min(1, Math.max(0, st.since - 2.2)) : 0;
+          st.rate += (turn - st.rate) * (1 - Math.exp(-dt / 0.4));
+          if (!st.dragging) st.spin += TUNE.spin * dt * st.rate;
           st.amount += ((st.mode === 1 ? 1 : 0) - st.amount) * (1 - Math.exp(-dt / 0.6));
-          due += dt / STEP;
-          const n = Math.min(4, Math.floor(due)); due -= n;
-          sp.a.x = STEP; sp.a.y = time; sp.a.z = st.mode; sp.a.w = st.since;
+          // as many steps of about STEP as fit this frame, splitting it evenly: steady at 60 and at 120 Hz
+          const n = dt > 0 ? Math.min(4, Math.max(1, Math.round(dt / STEP))) : 0;
+          sp.a.x = n ? dt / n : STEP; sp.a.y = time; sp.a.z = st.mode; sp.a.w = st.since;
           sp.b.x = st.spin; sp.b.y = st.kick / Math.max(1, n); sp.b.z = st.tapX; sp.b.w = st.tapY;
           e.step(n, sp);
           if (n > 0) st.kick = 0;
@@ -129,9 +132,9 @@ export default function ParticleMorph() {
   }, [place, ready, st]);
 
   const go = (to: 0 | 1, x = W / 2, y = H * 0.45) => {
+    if (to === 1 && st.mode === 0) { st.spin = 0; st.rate = 0; }   // switching landmarks keeps the turn
     st.mode = to; st.since = 0; st.kick = TUNE.kick;
     st.tapX = ((x / W) * 2 - 1) * aspect; st.tapY = 1 - (y / H) * 2;
-    if (to === 1) st.spin = 0;
     setMode(to);
     void Haptics.impactAsync(to === 1 ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
   };
@@ -142,7 +145,7 @@ export default function ParticleMorph() {
     onBegin: (e) => { start.current = { x: e.x, y: e.y, spin: st.spin, moved: false }; },
     onUpdate: (e) => {
       const s = start.current;
-      if (Math.hypot(e.x - s.x, e.y - s.y) > 10) s.moved = true;
+      if (!s.moved && Math.hypot(e.x - s.x, e.y - s.y) > 10) { s.moved = true; s.x = e.x; s.spin = st.spin; }   // turn from here: no jump
       if (s.moved && st.mode === 1) { st.dragging = true; st.spin = s.spin + (e.x - s.x) * 0.012; }
     },
     onFinalize: (e) => {

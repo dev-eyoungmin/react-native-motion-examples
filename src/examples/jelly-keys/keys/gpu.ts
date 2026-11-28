@@ -6,6 +6,7 @@
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
 import type { Frame } from './sim';
 import { LAYOUT } from './layout.gen';
+import { SPLIT_Y } from './sim';
 
 export const NL = 40;
 const GC = LAYOUT.glyph.cell, GEM = LAYOUT.glyph.em, GSP = LAYOUT.glyph.spread;
@@ -123,11 +124,12 @@ const field = (p: d.v2f) => {
 const bgAt = (p: d.v2f) => {
   'use gpu';
   const P = layout.$.P;
+  const ox = std.floor((P.res.x - BW) * 0.5);   // the design is centred; its flat edges clamp
   let ty = d.f32(p.y);
-  if (p.y > 1000) {
+  if (p.y > SPLIT_Y) {
     ty = p.y + (BH - P.res.y);
   }
-  return std.textureSampleLevel(layout.$.bg, layout.$.smp, d.vec2f(p.x / BW, ty / BH), 0).xyz;
+  return std.textureSampleLevel(layout.$.bg, layout.$.smp, d.vec2f((p.x - ox) / BW, ty / BH), 0).xyz;
 };
 
 /** the chat screen: background + pressed keys + field state + caret */
@@ -259,7 +261,8 @@ export class JellyRenderer {
       u[oi + 1] = u[oi + 2] = u[oi + 3] = 0;
     }
     u[0] = this.res[0]; u[1] = this.res[1]; u[2] = t; u[3] = nl;
-    for (let i = 0; i < 4; i++) { u[OCA + i] = f.caret[i]; u[OFI + i] = fl[i]; }
+    const ox = (this.res[0] - BW) >> 1, oy = this.res[1] - BH;   // the field is bottom-anchored, centred in x
+    for (let i = 0; i < 4; i++) { u[OCA + i] = f.caret[i]; u[OFI + i] = fl[i] + (i & 1 ? oy : ox); }
     if (nl) { u[OBB] = f.bbox[0]; u[OBB + 1] = f.bbox[1]; u[OBB + 2] = f.bbox[2]; u[OBB + 3] = f.bbox[3]; } else { u[OBB] = 0; u[OBB + 1] = 0; u[OBB + 2] = -1; u[OBB + 3] = -1; }
     u[OFL] = f.hasText ? 1 : 0; u[OFL + 1] = u[OFL + 2] = u[OFL + 3] = 0;
     this.root.device.queue.writeBuffer(this.root.unwrap(this.buf), 0, u);

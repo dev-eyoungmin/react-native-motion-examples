@@ -149,7 +149,7 @@ export default function FlakeTree() {
             }
             // left alone, seen from the side, it turns slowly
             idle += dt;
-            if (!drag && !glide && back < 0 && idle > 2.5 && view.pitchT < 70) view.yawT += 5 * dt;
+            if (!drag && !glide && back < 0 && idle > 2.5 && view.pitchT < 70) view.yawT += 5 * dt * Math.min(1, idle - 2.5);
           }
           world.lit += ((phase === 'tree' ? 1 : 0) - world.lit) * (1 - Math.exp(-dt / 0.45));
           const k = 1 - Math.exp(-dt / 0.1);
@@ -175,7 +175,7 @@ export default function FlakeTree() {
           if (!alive) return;
           const now = performance.now();
           if (!active) { last = now; raf = requestAnimationFrame(loop); return; }
-          const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+          const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;
           try { tick(dt); render(); } catch (e) { setErr('frame: ' + String((e as Error)?.message ?? e).slice(0, 300)); alive = false; return; }
           raf = requestAnimationFrame(loop);
         };

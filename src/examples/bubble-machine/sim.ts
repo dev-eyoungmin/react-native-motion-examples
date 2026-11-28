@@ -53,6 +53,15 @@ export class Machine {
     }
     return null;
   }
+  /** burst every bubble the finger crossed between two touch events, where it crossed it (fast swipes skip none) */
+  sweep(x0: number, y0: number, x1: number, y1: number) {
+    const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
+    for (const b of this.bubbles) {
+      if (b.pop >= 0) continue;
+      const t = Math.min(1, Math.max(0, ((b.x - x0) * dx + (b.y - y0) * dy) / l2)), px = x0 + dx * t, py = y0 + dy * t;
+      if (Math.hypot(px - b.x, py - b.y) < b.r * 1.02) this.burst(b, px, py);
+    }
+  }
   /** burst a bubble where it is touched (or at its crown, when it gives out by itself) */
   burst(b: Bubble, x: number, y: number) {
     if (b.pop >= 0) return;

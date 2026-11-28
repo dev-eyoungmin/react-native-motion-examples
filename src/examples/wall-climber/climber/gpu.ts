@@ -8,7 +8,7 @@
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
 import { BONES, STRANDS, type ClimberSim } from './sim';
 
-export const NB = BONES.length, NC = NB + STRANDS, MAXBODY = 3, NCAP = NC * MAXBODY;
+export const NB = BONES.length, NC = NB + STRANDS, MAXBODY = 4, NCAP = NC * MAXBODY;
 
 const U = d.struct({
   res: d.vec2f, time: d.f32, nBody: d.f32,

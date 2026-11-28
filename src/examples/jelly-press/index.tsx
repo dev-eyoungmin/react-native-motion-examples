@@ -24,7 +24,7 @@ export default function JellyPress() {
   const canvas = useRef<CanvasRef>(null);
   const [err, setErr] = useState('');
   const BW = W - 40, CW = BW + 2 * MX, CH = BH + MY + MB;
-  const s = useRef({ pressed: false, fx: 0, fy: 0, since: 0, depth: 0, sent: false, sentAt: 0, shown: 0 }).current;
+  const s = useRef({ pressed: false, fx: 0, fy: 0, since: 0, depth: 0, sent: false, sentAt: 0, shown: 0, pending: false, mix: 0 }).current;
 
   useEffect(() => {
     let alive = true, raf = 0, active = AppState.currentState !== 'background', device: GPUDevice | null = null;
@@ -59,18 +59,21 @@ export default function JellyPress() {
           raf = requestAnimationFrame(loop);
           if (!active) return;
           // the dent under the finger, followed here as the GPU has it (to know when it reaches the bottom)
-          if (s.pressed && !s.sent) {
+          const down = s.pressed || s.pending;                 // a tap shorter than a frame still counts for one step
+          if (down && !s.sent) {
             s.depth = Math.min(DEEP, s.depth + CREEP * dt);
             if (s.depth > DEEP - 1) { s.sent = true; s.sentAt = now; void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }
           } else s.depth *= Math.exp(-dt / RELAX);
-          if (s.sent && !s.pressed && now - s.sentAt > 3200) s.sent = false;          // ready again (for the demo)
+          if (s.sent && !down && now - s.sentAt > 3200) s.sent = false;          // ready again (for the demo)
           due += dt * STEP_RATE;
           const n = Math.min(8, Math.floor(due)); due -= n;
-          const pressing = s.pressed && !(s.sent && now - s.sentAt > 50);
+          const pressing = down && !(s.sent && now - s.sentAt > 50);
+          s.mix = Math.max(0, Math.min(1, s.mix + (s.sent ? dt : -dt) / 0.15));   // the label eases between Send and Sent
           try {
           pu[12] = s.fx; pu[13] = s.fy; pu[14] = pressing ? 1 : 0;
           jelly.step(n);
-          ru[0] = CW; ru[1] = CH; ru[2] = pr; ru[3] = (now - t0) / 1000; ru[10] = s.sent ? 1 : 0;
+          if (n > 0) s.pending = false;
+          ru[0] = CW; ru[1] = CH; ru[2] = pr; ru[3] = (now - t0) / 1000; ru[10] = s.mix;
           ru[12] = s.fx; ru[13] = s.fy; ru[14] = s.shown;
           jelly.render(ctx!.getCurrentTexture().createView());
           (ctx as { present?: () => void }).present?.();
@@ -84,7 +87,7 @@ export default function JellyPress() {
 
   const pan = usePanGesture({
     runOnJS: true, minDistance: 0, maxPointers: 1,
-    onBegin: (e) => { s.pressed = true; s.fx = e.x; s.fy = e.y; s.since = performance.now(); },
+    onBegin: (e) => { s.pressed = true; s.pending = true; s.fx = e.x; s.fy = e.y; s.since = performance.now(); },
     onUpdate: (e) => { s.fx = e.x; s.fy = e.y; },
     onFinalize: () => {
       const held = (performance.now() - s.since) / 1000;

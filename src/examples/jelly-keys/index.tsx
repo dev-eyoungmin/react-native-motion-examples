@@ -9,13 +9,13 @@ import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { tgpu } from 'typegpu';
 import { loadBytes } from '../../shared/assets';
-import { JellySim } from './keys/sim';
+import { JellySim, MIN_H } from './keys/sim';
 import { JellyRenderer } from './keys/gpu';
 
 export default function JellyKeys() {
   const { width, height } = useWindowDimensions();
-  const k = 1080 / width;
-  const dims = useMemo(() => ({ W: 1080, H: Math.round(height * k) }), [width, height]);
+  const k = Math.max(1080 / width, MIN_H / height);   // short screens get extra width: the 1080 design is centred in it
+  const dims = useMemo(() => ({ W: Math.round(width * k), H: Math.round(height * k) }), [width, height, k]);
   const canvas = useRef<CanvasRef>(null);
   const sim = useRef<JellySim | null>(null);
   const [err, setErr] = useState('');

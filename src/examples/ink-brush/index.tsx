@@ -20,7 +20,7 @@ export default function InkBrush() {
   const ins = useSafeAreaInsets();
   const canvas = useRef<CanvasRef>(null);
   const engine = useRef<InkEngine | null>(null);
-  const st = useRef({ painter: null as Painter | null, scene: 'enso' as SceneId, seal: 0, sealAt: [0.8, 0.6] as readonly number[], finger: [] as Dab[], fx: -1, fy: -1, ft: 0, used: 0, seed: 1 }).current;
+  const st = useRef({ painter: null as Painter | null, scene: 'enso' as SceneId, seal: 0, sealAt: [0.8, 0.6] as readonly number[], finger: [] as Dab[], fx: -1, fy: -1, ft: 0, sp: -1, used: 0, seed: 1 }).current;
   const [scene, setScene] = useState<SceneId>('enso');
   const [err, setErr] = useState('');
   const h = H / W, GY = Math.round(GX * h);
@@ -57,7 +57,7 @@ export default function InkBrush() {
         const buf = new Float32Array(MAXDABS * 8);
         const ctxR = ctx;
         const dabs: Dab[] = [], box: [number, number, number, number] = [0, 0, 0, 0], rp = { g: d.vec4f(GX, GY, 0, 0), seal: d.vec4f(0, 0, 0.07, 0) };
-        let last = performance.now();
+        let last = performance.now(), due = 0;
         const loop = () => {
           if (!alive) return;
           const now = performance.now();
@@ -65,9 +65,10 @@ export default function InkBrush() {
           dabs.length = 0;
           st.painter?.step(dt, dabs, 1 / GX);
           if (st.painter?.done) st.seal = Math.min(1, st.seal + dt / 0.5);
+          const np = dabs.length;
           for (const q of st.finger) dabs.push(q);
-          st.finger.length = 0;
           const nd = Math.min(MAXDABS, dabs.length);
+          st.finger.splice(0, Math.max(0, nd - np));   // what does not fit waits for the next frame
           let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
           for (let i = 0; i < nd; i++) {
             const q = dabs[i], x = q.x * GX, y = q.y * GX, r = q.r * GX;
@@ -75,7 +76,9 @@ export default function InkBrush() {
             x0 = Math.min(x0, x - r - 2); y0 = Math.min(y0, y - r - 2); x1 = Math.max(x1, x + r + 2); y1 = Math.max(y1, y + r + 2);
           }
           box[0] = x0; box[1] = y0; box[2] = x1; box[3] = y1;
-          e.step(buf, nd, box, 4, K);
+          // the flow runs in pairs of steps (keeps A current), 120 pairs a second whatever the frame rate
+          due = Math.min(due + dt * 120, 4); const pairs = Math.floor(due); due -= pairs;
+          e.step(buf, nd, box, pairs * 2, K);
           try {
             rp.seal.x = st.sealAt[0]; rp.seal.y = st.sealAt[1]; rp.seal.w = st.seal;
             e.draw(ctxR.getCurrentTexture().createView(), rp);
@@ -93,12 +96,13 @@ export default function InkBrush() {
   // the finger is a brush: slow is wide and wet, fast is thin; it runs dry as it goes
   const pan = usePanGesture({
     runOnJS: true, minDistance: 0, maxPointers: 1,
-    onBegin: (e) => { st.fx = e.x / W; st.fy = e.y / W; st.ft = performance.now(); st.used = 0; st.seed += 1; },
+    onBegin: (e) => { st.fx = e.x / W; st.fy = e.y / W; st.ft = performance.now(); st.used = 0; st.seed += 1; st.sp = -1; },
     onUpdate: (e) => {
       const x = e.x / W, y = e.y / W, now = performance.now();
       const dl = Math.hypot(x - st.fx, y - st.fy), sp = dl / Math.max(0.004, (now - st.ft) / 1000);
       if (dl < 0.002) return;
-      const r = Math.max(0.004, 0.022 - sp * 0.006), n = Math.ceil(dl / Math.max(0.6 / GX, r * 0.3));
+      st.sp = st.sp < 0 ? sp : st.sp + (sp - st.sp) * 0.3;   // smoothed: event timing is noisy
+      const r = Math.max(0.004, 0.022 - st.sp * 0.006), n = Math.ceil(dl / Math.max(0.6 / GX, r * 0.3));
       for (let i = 1; i <= n; i++) {
         const t = i / n, load = Math.max(0.05, 1 - st.used * 0.9);
         st.finger.push({ x: st.fx + (x - st.fx) * t, y: st.fy + (y - st.fy) * t, r, ink: load, water: 0.3 + 0.6 * load, dx: (x - st.fx) / dl, dy: (y - st.fy) / dl, seed: st.seed });

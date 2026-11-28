@@ -19,6 +19,7 @@ export default function BubbleMachine() {
   const canvas = useRef<CanvasRef>(null);
   const sim = useRef<Machine | null>(null);
   const onButton = useRef(false);
+  const lastPt = useRef({ x: 0, y: 0 });
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -102,11 +103,12 @@ export default function BubbleMachine() {
       const m = sim.current; if (!m) return;
       onButton.current = m.onButton(e.x, e.y);
       if (onButton.current) { m.press(); return; }
+      lastPt.current = { x: e.x, y: e.y };
       const b = m.at(e.x, e.y); if (b) m.burst(b, e.x, e.y);
     },
     onUpdate: (e) => {
       const m = sim.current; if (!m || onButton.current) return;
-      const b = m.at(e.x, e.y); if (b) m.burst(b, e.x, e.y);
+      const p = lastPt.current; m.sweep(p.x, p.y, e.x, e.y); p.x = e.x; p.y = e.y;
     },
     onFinalize: () => { if (onButton.current) sim.current?.release(); onButton.current = false; },
   });

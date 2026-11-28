@@ -6,7 +6,7 @@
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
 import type { HoneyFrame } from './sim';
 
-export const NNODE = 16, NSPLAT = 4, NBEAD = 3;
+export const NNODE = 16, NSPLAT = 8, NBEAD = 3;
 export const ATLAS_W = 1008, ATLAS_ROW = 180, ATLAS_ROWS = 12, ATLAS_H = ATLAS_ROW * ATLAS_ROWS + 150;
 
 const Params = d.struct({
@@ -91,7 +91,7 @@ const honeyDist = (p: d.v3f) => {
     dist = smin(dist, sdEllipsoid(p.sub(d.vec3f(hg.x, hg.y, 0)), d.vec3f(sx, hg.z * hg.w, sx)), 18);
   }
   // honey that landed on cards: flattened blobs that sag a little (the screen is vertical)
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     const s = P.splats[i];
     if (s.z > 0.5) {
       dist = smin(dist, sdEllipsoid(p.sub(d.vec3f(s.x, s.y + s.w * 0.45, -s.z * 0.05)), d.vec3f(s.z, s.z * 0.88 + s.w * 0.7, s.z * 0.19)), 6);

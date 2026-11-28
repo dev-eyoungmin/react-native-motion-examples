@@ -13,6 +13,9 @@ const CELL = LAYOUT.glyph;
 const CENTER_UP = (CELL.base - CELL.cell / 2) / CELL.em;   // visual centre above the baseline, in em
 const GLYPHS = LAYOUT.glyphs as unknown as Record<string, { i: number; adv: number }>;
 export const NHUE = 5;
+export const SPLIT_Y = 1000;          // bg rows below this are the bottom block, anchored to the screen bottom
+/** smallest design height (frame units) that keeps the top block clear of the bottom block (field + keyboard) */
+export const MIN_H = SPLIT_Y + LAYOUT.H - LAYOUT.field[1];
 
 export interface Letter {
   ch: string; gi: number; adv: number;
@@ -43,16 +46,21 @@ export class JellySim {
   private wordId = 0;
   private hue = 0;
   private text: Entry[] = [];
-  private caretX = LAYOUT.textX;
+  private caretX: number;
   private lastKey = -1;
   private shift = false;
   private presses: { r: readonly number[]; t: number }[] = [];
   private rnd = mulberry(7);
   private sorted: Letter[] = [];   // frame() scratch
 
-  readonly keys = LAYOUT.keys;
+  readonly keys: { k: string; r: readonly number[] }[];
   W: number; H: number;
-  constructor(W: number, H: number) { this.W = W; this.H = H; }
+  private ox: number; private oy: number;   // the 1080x2338 design: centred in x, bottom block anchored in y
+  constructor(W: number, H: number) {
+    this.W = W; this.H = H; this.ox = (W - LAYOUT.W) >> 1; this.oy = H - LAYOUT.H;
+    this.keys = LAYOUT.keys.map((k) => ({ k: k.k, r: [k.r[0] + this.ox, k.r[1] + this.oy, k.r[2] + this.ox, k.r[3] + this.oy] }));
+    this.caretX = LAYOUT.textX + this.ox;
+  }
 
   /** frame → kind of key under the point (hit areas fill the gaps between keys) */
   keyAt(x: number, y: number): string | null {
@@ -98,9 +106,9 @@ export class JellySim {
     const w = this.word; if (!w) return;
     const hoverW = this.wordWidth(w, JEM * 1.02), landW = this.wordWidth(w, TEM);
     let cx = this.caretX + landW / 2;
-    cx = Math.min(Math.max(cx, 40 + hoverW / 2), this.W - 40 - hoverW / 2);
+    cx = Math.min(Math.max(cx, this.ox + 40 + hoverW / 2), this.ox + LAYOUT.W - 40 - hoverW / 2);
     let x = cx - hoverW / 2;
-    for (const l of w.letters) { l.tx = x + l.adv * JEM * 1.02 / 2; l.ty = LAYOUT.hoverY; x += l.adv * JEM * 1.02; }
+    for (const l of w.letters) { l.tx = x + l.adv * JEM * 1.02 / 2; l.ty = LAYOUT.hoverY + this.oy; x += l.adv * JEM * 1.02; }
   }
 
   private space() {
@@ -109,7 +117,7 @@ export class JellySim {
       let x = this.caretX;
       w.letters.forEach((l, i) => {
         l.st = 'drop'; l.t = 0; l.delay = i * 0.035; l.T = 0.26;
-        l.tx = x + l.adv * TEM / 2; l.ty = LAYOUT.baseline - CENTER_UP * TEM;
+        l.tx = x + l.adv * TEM / 2; l.ty = LAYOUT.baseline + this.oy - CENTER_UP * TEM;
         x += l.adv * TEM;
         this.text.push({ kind: 'letter', l });
       });
@@ -172,7 +180,7 @@ export class JellySim {
         l.va += (-220 * l.a - 11 * l.va) * dt; l.a += l.va * dt;
       } else if (l.st === 'drop') {
         if (l.t < l.delay) {
-          l.vx *= 0.9; l.vy *= 0.9;
+          const f = Math.pow(0.9, dt * 120); l.vx *= f; l.vy *= f;   // 0.9 per 1/120 s substep
         } else {
           if (l.t - dt < l.delay) {   // launch: a little hop up, then down into the field
             const T = l.T; l.vx = (l.tx - l.x) / T; l.vy = (l.ty - l.y) / T - 0.5 * G * T;
@@ -214,7 +222,7 @@ export class JellySim {
     return {
       letters: ls,
       keys: this.presses.slice(-4).map((p) => ({ r: p.r, i: Math.exp(-(this.t - p.t) / 0.12) })),
-      caret: [cx + 2, LAYOUT.baseline - TEM * 0.78, LAYOUT.baseline + TEM * 0.12, blink],
+      caret: [cx + 2, LAYOUT.baseline + this.oy - TEM * 0.78, LAYOUT.baseline + this.oy + TEM * 0.12, blink],
       hasText: this.text.length > 0 || !!this.word,
       bbox: [x0 - 60, y0 - 60, x1 + 60, y1 + 80],
     };

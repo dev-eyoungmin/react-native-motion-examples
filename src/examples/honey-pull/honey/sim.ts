@@ -20,6 +20,8 @@ export type HoneyFrame = {
 export const NROWS = 12;
 const START_BASE = 4, START_COUNT = 8;
 const TH = 250, MAXS = 620, LOAD_OFF = 170, LOAD_T = 1.3, NN = 12, VOL = 45000, DIM = 1100;
+const MAXSPLAT = 4, SPLAT_FADE = 0.5;
+const smoothstep = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 /** critically damped (z=1) or bouncy spring step */
 function spring(x: number, v: number, target: number, w: number, z: number, dt: number): [number, number] {
@@ -28,11 +30,11 @@ function spring(x: number, v: number, target: number, w: number, z: number, dt: 
   return [x, v];
 }
 type Node = { x: number; y: number; px: number; py: number };
-type Splat = { row: number; x: number; ly: number; r: number; rT: number; sag: number };
+type Splat = { row: number; x: number; ly: number; r: number; rT: number; sag: number; fade?: number };   // fade: 1 -> 0 while dying
 
 export class HoneySim {
   readonly listTop: number; readonly pitch = 200; readonly cardH = 180;
-  t = 0;
+  t = 0; private pdt = 0;
   off = 0; private offV = 0; shift = 0; private shiftV = 0; base = START_BASE; count = START_COUNT;
   private down = false; private fx = 540; private fy = 0; private startY = 0;
   phase: 'idle' | 'drag' | 'back' | 'loading' | 'drop' = 'idle';
@@ -51,6 +53,7 @@ export class HoneySim {
 
   pointerDown(x: number, y: number) {
     this.fx = x; this.fy = y; this.down = true;
+    if (this.phase === 'loading') this.startY = y - this.unrubber(this.off);   // re-anchor so the list doesn't jump
     if (this.phase !== 'idle' && this.phase !== 'back') return;
     if (this.phase === 'idle') { this.ax = clamp(x, 140, this.W - 140); this.bx = this.ax; this.nodes = []; }
     this.phase = 'drag'; this.startY = y - this.unrubber(this.off); this.thresholdHit = this.off >= TH; this.snapped = false;
@@ -87,8 +90,8 @@ export class HoneySim {
       const tx = this.ax, ty = hb + 6, bxx = this.bx, by = this.listTop + this.off + 14;
       if (this.nodes.length !== NN) this.nodes = Array.from({ length: NN }, (_, i) => { const s = i / (NN - 1), x = tx + (bxx - tx) * s, y = ty + (by - ty) * s; return { x, y, px: x, py: y }; });
       const L = Math.hypot(bxx - tx, by - ty), rest = L / (NN - 1);
-      const g = 600 * dt * dt;
-      for (let i = 1; i < NN - 1; i++) { const n = this.nodes[i], vx = (n.x - n.px) * 0.86, vy = (n.y - n.py) * 0.86; n.px = n.x; n.py = n.y; n.x += vx; n.y += vy + g; }
+      const g = 600 * dt * dt, damp = Math.pow(0.86, dt * 60), tc = this.pdt > 0 ? dt / this.pdt : 1;   // tc: variable-dt Verlet correction
+      if (dt > 0) for (let i = 1; i < NN - 1; i++) { const n = this.nodes[i], vx = (n.x - n.px) * damp * tc, vy = (n.y - n.py) * damp * tc; n.px = n.x; n.py = n.y; n.x += vx; n.y += vy + g; }
       const a = this.nodes[0], b = this.nodes[NN - 1]; a.x = a.px = tx; a.y = a.py = ty; b.x = b.px = bxx; b.y = b.py = by;
       for (let it = 0; it < 6; it++) for (let i = 0; i < NN - 1; i++) {
         const p = this.nodes[i], q = this.nodes[i + 1], dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1e-3, c = (l - rest) / l;
@@ -97,6 +100,7 @@ export class HoneySim {
       }
       if (this.phase === 'back' && this.off < 3) { this.phase = 'idle'; this.nodes = []; }
     }
+    if (dt > 0) this.pdt = dt;   // a zero-length frame keeps the last step (and the rope its momentum)
     // ---- after the snap: top half springs back into a hanging drop, bottom half slumps onto the card
     const hg = this.hang;
     if (hg && !hg.falling) {
@@ -112,7 +116,7 @@ export class HoneySim {
       }
     }
     if (hg && hg.falling) {
-      hg.vy += 2400 * dt; hg.y += hg.vy * dt; hg.x += (this.ax - hg.x) * 0.1;
+      hg.vy += 2400 * dt; hg.y += hg.vy * dt; hg.x += (this.ax - hg.x) * (1 - Math.pow(0.9, dt * 60));
       hg.st = 1 + Math.min(hg.vy / 1600, 0.55);
       const land = this.cardTop(0) + 70;
       if (hg.y + hg.R >= land) {
@@ -127,9 +131,15 @@ export class HoneySim {
       if (lw.y >= ty) { this.addSplat({ row: lw.row, x: lw.x, ly: 30, r: lw.R * 1.25, rT: lw.R * 2.5, sag: 0 }); this.lower = null; }
     }
     if (this.phase === 'drop' && !this.hang && Math.abs(this.shift) < 2 && this.off < 2) this.phase = 'idle';
+    for (const s of this.splats) if (s.fade !== undefined) s.fade -= dt / SPLAT_FADE;
+    this.splats = this.splats.filter((s) => s.fade === undefined || s.fade > 0);
     for (const s of this.splats) { s.r += (s.rT - s.r) * (1 - Math.exp(-dt * 3.5)); s.sag = Math.min(46, s.sag + dt * 5); }
   }
-  private addSplat(s: Splat) { this.splats.push(s); if (this.splats.length > 4) this.splats.shift(); }
+  private addSplat(s: Splat) {
+    this.splats.push(s);
+    const live = this.splats.filter((q) => q.fade === undefined);
+    for (let i = 0; i < live.length - MAXSPLAT; i++) live[i].fade = 1;   // oldest fade out instead of popping
+  }
 
   frame(): HoneyFrame {
     const hb = this.headerB, W = this.W, t = this.t;
@@ -138,7 +148,8 @@ export class HoneySim {
     if (this.nodes.length === NN) {
       const L = Math.hypot(this.nodes[NN - 1].x - this.nodes[0].x, this.nodes[NN - 1].y - this.nodes[0].y);
       const rMid = clamp(Math.sqrt(VOL / (Math.PI * Math.max(L, 8))), 2.2, 18);
-      this.nodes.forEach((n, i) => nodes.push([n.x, n.y, prof(i / (NN - 1), rMid)]));
+      const th = smoothstep(0, 40, this.off);   // thin the tube to nothing as the list meets the lip
+      this.nodes.forEach((n, i) => nodes.push([n.x, n.y, prof(i / (NN - 1), rMid) * th]));
     }
     const hg = this.hang;
     if (hg && !hg.falling) {   // the thin neck from the lip down to the hanging drop
@@ -155,7 +166,8 @@ export class HoneySim {
     const splats: Vec4[] = [];
     for (const s of this.splats) {
       const slot = (s.row - this.base + NROWS) % NROWS; if (slot >= this.count) continue;
-      splats.push([s.x, this.cardTop(slot) + s.ly, s.r, s.sag]);
+      const f = s.fade === undefined ? 1 : s.fade * s.fade * (3 - 2 * s.fade);
+      splats.push([s.x, this.cardTop(slot) + s.ly, s.r * f, s.sag * f]);
     }
     // bbox: lip band + everything honey, padded for the shadow
     let x0 = 0, y0 = hb - 30, x1 = W, y1 = hb + 60;
