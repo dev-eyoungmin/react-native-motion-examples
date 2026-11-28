@@ -81,6 +81,8 @@ Particle Morph에서 픽셀 렌더링이 병목인지 확인하려면 캔버스�
 장면, 입자 수, 시뮬레이션 시간 간격, 프레임당 연산 반복 횟수는 고정하고
 GPU 컴퓨트 패스와 렌더 패스의 실행 시간을 각각 측정합니다.
 
+[데스크톱 WebGPU 벤치마크 결과](docs/particle-morph-resolution-ab.md)를 참고하세요. iPhone 실기기 측정은 아닙니다.
+
 유니폼을 직접 패킹하는 예제는 미리 할당한 `Float32Array`를 재사용하며, WGSL 레이아웃을 `d.sizeOf`로
 검증하고 `queue.writeBuffer`로 업로드합니다. 미리 생성한 에셋(`assets/*.bin`)은
 `src/shared/assets.ts`로 불러옵니다.
