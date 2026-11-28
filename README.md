@@ -82,6 +82,8 @@ To test whether Particle Morph is limited by pixel rendering on a device, lower 
 pixel resolution. Keep the scene, particle count, simulation time step, and steps per frame the same,
 and measure the GPU compute and render passes separately.
 
+See the [desktop WebGPU benchmark results](docs/particle-morph-resolution-ab.md). These are not iPhone measurements.
+
 Examples that pack uniforms manually reuse a preallocated `Float32Array` with WGSL layout checked
 against `d.sizeOf` and upload it with `queue.writeBuffer`. Baked assets (`assets/*.bin`) are loaded
 with `src/shared/assets.ts`.
