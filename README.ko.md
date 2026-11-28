@@ -67,14 +67,23 @@ Metro 없이 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`.
 
 ## 예제 구조
 
-각 `index.tsx`는 전체 화면 WebGPU 캔버스 하나를 가집니다. 디바이스를 요청해 TypeGPU에 넘기고
-(`tgpu.initFromDevice`), 매 프레임 JS 스레드에서 작은 시뮬레이션을 진행한 뒤 셰이더로 그립니다. 화면을 나가면 루프를
-멈추고 디바이스를 해제합니다. 미리 구운 데이터(`assets/*.bin`)는 원시 텍스처 바이트이며 `src/shared/assets.ts`로
-불러옵니다.
+각 `index.tsx`는 전체 화면 WebGPU 캔버스를 설정하고, 디바이스를 요청해 TypeGPU(`tgpu.initFromDevice`)에
+넘깁니다. JavaScript는 프레임 루프를 실행하고 GPU에 작업을 제출합니다. 화면을 나가면 루프를 멈추고
+디바이스를 해제합니다.
 
-프레임마다 바뀌는 uniform은 미리 할당한 `Float32Array` 하나에 WGSL 메모리 레이아웃대로 채워
-(`d.sizeOf`로 스키마 크기 검증) `queue.writeBuffer`로 올립니다. 그래서 프레임 루프에서 메모리 할당이 거의 없고 GC가
-끼어들지 않습니다.
+- 일부 예제는 JS 스레드에서 시뮬레이션 상태를 갱신하고 GPU 셰이더로 그립니다.
+- [Particle Morph](src/examples/particle-morph)는 입자별 시뮬레이션을 GPU에서 실행합니다.
+  [컴퓨트 패스](src/examples/particle-morph/gpu.ts)가 230,400개 입자의 위치와 속도를 갱신하고,
+  별도의 렌더 패스가 그 위치를 읽어 입자를 그립니다.
+  [JS 프레임 루프](src/examples/particle-morph/index.tsx)는 연산 반복 횟수와 입력값을 정하고 두 패스를 제출합니다.
+
+Particle Morph에서 픽셀 렌더링이 병목인지 확인하려면 캔버스의 픽셀 해상도만 낮춰 비교합니다.
+장면, 입자 수, 시뮬레이션 시간 간격, 프레임당 연산 반복 횟수는 고정하고
+GPU 컴퓨트 패스와 렌더 패스의 실행 시간을 각각 측정합니다.
+
+유니폼을 직접 패킹하는 예제는 미리 할당한 `Float32Array`를 재사용하며, WGSL 레이아웃을 `d.sizeOf`로
+검증하고 `queue.writeBuffer`로 업로드합니다. 미리 생성한 에셋(`assets/*.bin`)은
+`src/shared/assets.ts`로 불러옵니다.
 
 ## 라이선스
 
