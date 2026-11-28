@@ -67,14 +67,24 @@ A Release build for the simulator, without Metro: `scripts/build-sim.sh`.
 
 ## How an example is put together
 
-Each `index.tsx` owns one full-screen WebGPU canvas: it asks for a device, hands it to TypeGPU
-(`tgpu.initFromDevice`), steps a small simulation on the JS thread every frame and draws it in a shader. Leaving the
-screen stops the loop and destroys the device. Baked data (`assets/*.bin`) is raw texture bytes, loaded with
-`src/shared/assets.ts`.
+Each `index.tsx` sets up a full-screen WebGPU canvas, gets a device, and passes it to TypeGPU
+(`tgpu.initFromDevice`). JavaScript runs the frame loop and submits work to the GPU. Leaving the
+screen stops the loop and destroys the device.
 
-Per-frame uniforms are packed into one preallocated `Float32Array` (laid out by WGSL rules and checked against
-`d.sizeOf` of the schema) and uploaded with `queue.writeBuffer`, so the frame loop allocates next to nothing and the
-garbage collector stays quiet.
+- Some examples update simulation state on the JS thread and use shaders to draw it on the GPU.
+- [Particle Morph](src/examples/particle-morph) runs the per-particle simulation on the GPU. Its
+  [compute pass](src/examples/particle-morph/gpu.ts) updates the positions and velocities of all
+  230,400 particles. A separate render pass reads the positions and draws the particles. The
+  [JS frame loop](src/examples/particle-morph/index.tsx) sets the step count, supplies inputs, and
+  submits both passes.
+
+To test whether Particle Morph is limited by pixel rendering on a device, lower only the canvas's
+pixel resolution. Keep the scene, particle count, simulation time step, and steps per frame the same,
+and measure the GPU compute and render passes separately.
+
+Examples that pack uniforms manually reuse a preallocated `Float32Array` with WGSL layout checked
+against `d.sizeOf` and upload it with `queue.writeBuffer`. Baked assets (`assets/*.bin`) are loaded
+with `src/shared/assets.ts`.
 
 ## License
 
