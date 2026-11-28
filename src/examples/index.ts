@@ -10,7 +10,6 @@ import JellyKeys from './jelly-keys';
 import JellyPad from './jelly-pad';
 import JellyPress from './jelly-press';
 import ParticleMorph from './particle-morph';
-import SoapDrop from './soap-drop';
 import SoapFilm from './soap-film';
 import WallClimber from './wall-climber';
 
@@ -34,7 +33,6 @@ export const EXAMPLES: Example[] = [
   { id: 'brass-player', title: 'Brass Player', blurb: 'A music player built as a music box. Press Play, turn the cylinder by hand, tilt the phone.', Screen: BrassPlayer },
   { id: 'soap-film', title: 'Soap Film', blurb: 'An undo toast that is a soap film: it drains as time runs out and bursts. Tilt or stir it.', dark: true, Screen: SoapFilm },
   { id: 'jelly-press', title: 'Jelly Press', blurb: 'A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends.', Screen: JellyPress },
-  { id: 'soap-drop', title: 'Soap Drop', blurb: 'Clear all: hold to gather a drop of soap, let go and it sweeps the notifications away.', Screen: SoapDrop },
   { id: 'honey-pull', title: 'Honey Pull', blurb: 'Pull to refresh with a honey bridge that stretches, snaps and drips.', Screen: HoneyPull },
   { id: 'jelly-pad', title: 'Jelly Pad', blurb: 'A number pad whose digits fly out as jelly and stick together into one amount.', Screen: JellyPad },
   { id: 'jelly-keys', title: 'Jelly Keys', blurb: 'A keyboard whose letters fly out as jelly, join into the word and set when you hit space.', Screen: JellyKeys },

@@ -21,13 +21,13 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
   </tr>
   <tr>
     <td align="center"><img src="docs/media/jelly-press.gif" width="180" alt="Jelly Press"><br><a href="src/examples/jelly-press"><b>Jelly Press</b></a></td>
-    <td align="center"><img src="docs/media/soap-drop.gif" width="180" alt="Soap Drop"><br><a href="src/examples/soap-drop"><b>Soap Drop</b></a></td>
     <td align="center"><img src="docs/media/honey-pull.gif" width="180" alt="Honey Pull"><br><a href="src/examples/honey-pull"><b>Honey Pull</b></a></td>
     <td align="center"><img src="docs/media/jelly-pad.gif" width="180" alt="Jelly Pad"><br><a href="src/examples/jelly-pad"><b>Jelly Pad</b></a></td>
+    <td align="center"><img src="docs/media/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
+    <td></td>
     <td></td>
     <td></td>
   </tr>
@@ -48,7 +48,6 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 | [Brass Player](src/examples/brass-player) | A music player built as a music box: press Play, turn the cylinder by hand, tilt the phone |
 | [Soap Film](src/examples/soap-film) | Swipe a mail away: the undo toast is a soap film that drains as time runs out and bursts |
 | [Jelly Press](src/examples/jelly-press) | A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends |
-| [Soap Drop](src/examples/soap-drop) | Clear all: hold to gather a drop of soap, let go and it sweeps the notifications away |
 | [Honey Pull](src/examples/honey-pull) | Pull to refresh with a honey bridge that stretches, snaps and drips |
 | [Jelly Pad](src/examples/jelly-pad) | A number pad whose digits fly out as jelly and stick together into one amount |
 | [Jelly Keys](src/examples/jelly-keys) | A keyboard whose letters fly out as jelly and set into ink when you hit space |

@@ -21,13 +21,13 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
   </tr>
   <tr>
     <td align="center"><img src="docs/media/jelly-press.gif" width="180" alt="Jelly Press"><br><a href="src/examples/jelly-press"><b>Jelly Press</b></a></td>
-    <td align="center"><img src="docs/media/soap-drop.gif" width="180" alt="Soap Drop"><br><a href="src/examples/soap-drop"><b>Soap Drop</b></a></td>
     <td align="center"><img src="docs/media/honey-pull.gif" width="180" alt="Honey Pull"><br><a href="src/examples/honey-pull"><b>Honey Pull</b></a></td>
     <td align="center"><img src="docs/media/jelly-pad.gif" width="180" alt="Jelly Pad"><br><a href="src/examples/jelly-pad"><b>Jelly Pad</b></a></td>
+    <td align="center"><img src="docs/media/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
+    <td></td>
     <td></td>
     <td></td>
   </tr>
@@ -48,7 +48,6 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Brass Player](src/examples/brass-player) | 오르골로 만든 음악 플레이어. 재생을 누르거나 실린더를 손으로 돌리고, 폰을 기울여 보세요 |
 | [Soap Film](src/examples/soap-film) | 메일을 밀어 삭제하면 나타나는 실행 취소 토스트가 비누막입니다. 시간이 지나며 얇아지다 터집니다 |
 | [Jelly Press](src/examples/jelly-press) | 젤리로 만든 송금 버튼. 빠른 탭은 튕겨내고, 천천히 누르면 가라앉으며 송금됩니다 |
-| [Soap Drop](src/examples/soap-drop) | 모두 지우기: 길게 눌러 비누 방울을 모았다가 떼면 알림이 물결에 쓸려 나갑니다 |
 | [Honey Pull](src/examples/honey-pull) | 당겨서 새로고침. 꿀 다리가 늘어나다 끊어지고 뚝뚝 떨어집니다 |
 | [Jelly Pad](src/examples/jelly-pad) | 숫자 키패드의 숫자가 젤리로 날아가 하나의 금액으로 뭉칩니다 |
 | [Jelly Keys](src/examples/jelly-keys) | 키보드 글자가 젤리로 날아가 단어가 되고, 스페이스를 누르면 잉크로 굳습니다 |
