@@ -4,6 +4,7 @@ import BubbleMachine from './bubble-machine';
 import Crumple from './crumple';
 import FlakeTree from './flake-tree';
 import FogGlass from './fog-glass';
+import Groove from './groove';
 import HoneyPull from './honey-pull';
 import InkBrush from './ink-brush';
 import JellyKeys from './jelly-keys';
@@ -30,6 +31,7 @@ export const EXAMPLES: Example[] = [
   { id: 'ink-brush', title: 'Ink Brush', blurb: 'A brush paints in ink on wet paper: an ensō, bamboo, an orchid, a landscape. Paint with your finger too.', Screen: InkBrush },
   { id: 'fog-glass', title: 'Fog Glass', blurb: 'A fogged-up bus window on a rainy night. Drag to squeegee it clear, shake off the water.', dark: true, Screen: FogGlass },
   { id: 'crumple', title: 'Crumple', blurb: 'Hold a row and it crumples into a paper ball. Flick it into the bin to delete.', Screen: Crumple },
+  { id: 'groove', title: 'Groove', blurb: 'Tap a track: the list bends, closes into rings and becomes the record. Turn it by hand, tap a band, pull in the next playlist.', Screen: Groove },
   { id: 'brass-player', title: 'Brass Player', blurb: 'A music player built as a music box. Press Play, turn the cylinder by hand, tilt the phone.', Screen: BrassPlayer },
   { id: 'soap-film', title: 'Soap Film', blurb: 'An undo toast that is a soap film: it drains as time runs out and bursts. Tilt or stir it.', dark: true, Screen: SoapFilm },
   { id: 'jelly-press', title: 'Jelly Press', blurb: 'A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends.', Screen: JellyPress },

@@ -27,13 +27,13 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
   </tr>
   <tr>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
-    <td></td>
+    <td align="center"><img src="docs/media/groove.gif" width="180" alt="Groove"><br><a href="src/examples/groove"><b>Groove</b></a></td>
     <td></td>
     <td></td>
   </tr>
 </table>
 
-<sub>Recorded on the iOS simulator (iPhone 16 Pro).</sub>
+<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo).</sub>
 
 ## Examples
 
@@ -45,6 +45,7 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 | [Ink Brush](src/examples/ink-brush) | A brush paints in ink on wet paper (ensō, bamboo, orchid, landscape); paint with your finger too |
 | [Fog Glass](src/examples/fog-glass) | A fogged-up bus window on a rainy night: squeegee it clear, the blade's water spills and runs down in drops |
 | [Crumple](src/examples/crumple) | Hold a row and it crumples into a paper ball; flick it into the bin to delete |
+| [Groove](src/examples/groove) | A track list that becomes the record: its rows close into rings, the bands of the groove. Turn it by hand, tap a band, wind on the next playlist |
 | [Brass Player](src/examples/brass-player) | A music player built as a music box: press Play, turn the cylinder by hand, tilt the phone |
 | [Soap Film](src/examples/soap-film) | Swipe a mail away: the undo toast is a soap film that drains as time runs out and bursts |
 | [Jelly Press](src/examples/jelly-press) | A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends |

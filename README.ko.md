@@ -27,13 +27,13 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
   </tr>
   <tr>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
-    <td></td>
+    <td align="center"><img src="docs/media/groove.gif" width="180" alt="Groove"><br><a href="src/examples/groove"><b>Groove</b></a></td>
     <td></td>
     <td></td>
   </tr>
 </table>
 
-<sub>iOS 시뮬레이터(iPhone 16 Pro)에서 녹화했습니다.</sub>
+<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo)에서 녹화했습니다.</sub>
 
 ## 예제
 
@@ -45,6 +45,7 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Ink Brush](src/examples/ink-brush) | 젖은 화선지 위에 붓이 먹으로 그림을 그립니다 (엔소, 대나무, 난, 산수). 손가락으로도 그릴 수 있습니다 |
 | [Fog Glass](src/examples/fog-glass) | 비 오는 밤 김 서린 버스 창문. 스퀴지로 닦아내면 모인 물이 넘쳐 방울로 흘러내립니다 |
 | [Crumple](src/examples/crumple) | 행을 길게 누르면 종이 뭉치로 구겨지고, 휴지통으로 튕기면 삭제됩니다 |
+| [Groove](src/examples/groove) | 트랙 목록이 LP가 됩니다. 목록의 줄이 휘어 감겨 레코드의 홈 띠가 되고, 손으로 돌리거나 띠를 눌러 곡을 고르고 다음 재생목록을 감아 들입니다 |
 | [Brass Player](src/examples/brass-player) | 오르골로 만든 음악 플레이어. 재생을 누르거나 실린더를 손으로 돌리고, 폰을 기울여 보세요 |
 | [Soap Film](src/examples/soap-film) | 메일을 밀어 삭제하면 나타나는 실행 취소 토스트가 비누막입니다. 시간이 지나며 얇아지다 터집니다 |
 | [Jelly Press](src/examples/jelly-press) | 젤리로 만든 송금 버튼. 빠른 탭은 튕겨내고, 천천히 누르면 가라앉으며 송금됩니다 |
