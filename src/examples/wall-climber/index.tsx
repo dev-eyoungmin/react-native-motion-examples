@@ -5,7 +5,7 @@
 // wall texture never leaves the GPU; otherwise the wall is painted on the CPU and uploaded.
 // Gesture Handler throws and grabs, expo-haptics slaps.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PixelRatio, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, importDevice, type CanvasRef } from 'react-native-webgpu';
 import { Skia } from 'react-native-skia';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -13,9 +13,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { watchActive } from '../../shared/active';
 import { ClimberSim } from './climber/sim';
 import { ClimberRenderer } from './climber/gpu';
 import { Wall } from './climber/wall';
+import { Prints } from './climber/prints';
 
 /** Skia's own GPU device, when it has one to share */
 function skiaDevice(): GPUDevice | null {
@@ -33,6 +36,7 @@ export default function WallClimber() {
   const [err, setErr] = useState('');
 
   useEffect(() => {
+    const app = watchActive();
     let alive = true, raf = 0;
     let off = () => {};
     const cleanup = () => { const f = off; off = () => {}; f(); };   // runs once, whoever calls it first
@@ -54,24 +58,26 @@ export default function WallClimber() {
         for (let i = 0; !ctx && i < 30 && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) { cleanup(); return; }
         const c = ctx.canvas as unknown as { width: number; height: number; clientWidth: number; clientHeight: number };
-        c.width = Math.round(c.clientWidth * PixelRatio.get()); c.height = Math.round(c.clientHeight * PixelRatio.get());
+        const pr = pixelScale();
+        c.width = Math.round(c.clientWidth * pr); c.height = Math.round(c.clientHeight * pr);
         const format = navigator.gpu.getPreferredCanvasFormat();
         ctx.configure({ device, format, alphaMode: 'opaque' });
         const s = new ClimberSim(dims.W, dims.H);
         const wall = new Wall(device, dims.W, dims.H, c.width, c.height, shared);
-        const r = new ClimberRenderer(root, format, [dims.W, dims.H], wall.texture);
-        off = () => { wall.texture.destroy(); root.destroy(); if (!shared) dev.destroy(); };
+        const prints = new Prints(root, dims.W, dims.H);
+        const r = new ClimberRenderer(root, format, [dims.W, dims.H], wall.texture, prints);
+        off = () => { wall.texture.destroy(); prints.destroy(); root.destroy(); if (!shared) dev.destroy(); };
         sim.current = s;
         const ctxR = ctx;
         const render = () => {
-          wall.add(s.prints); s.prints.length = 0;
-          wall.update(s.t);   // Skia: repaints the wall texture only when the prints changed
+          prints.add(s.prints, s.t); s.prints.length = 0;   // each print is drawn once, when it is made
           r.draw(s, s.t, ctxR.getCurrentTexture().createView());
           (ctxR as { present?: () => void }).present?.();
         };
         let last = performance.now(), lastPop = 0;
         const loop = (now: number) => {
           if (!alive) return;
+          if (!app.active) { last = now; raf = requestAnimationFrame(loop); return; }
           const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now;
           s.step(dt);
           for (const e of s.events) {
@@ -88,7 +94,7 @@ export default function WallClimber() {
         raf = requestAnimationFrame(loop);
       } catch (e) { setErr(String((e as Error)?.message ?? e)); }
     })();
-    return () => { alive = false; cancelAnimationFrame(raf); sim.current = null; cleanup(); };
+    return () => { alive = false; app.stop(); cancelAnimationFrame(raf); sim.current = null; cleanup(); };
   }, [dims]);
 
   const grabbing = useRef(false);

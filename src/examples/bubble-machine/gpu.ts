@@ -11,7 +11,7 @@
 // A burst opens a hole where it is touched; the hole runs round the sphere, its edge a bright rim of gathered liquid
 // shedding drops (the drops are drawn here; where they fly is worked out on the JS side).
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
-import { LUT_NM, filmTable } from './lut';
+import { LUT_NM } from './lut';
 
 export const NB = 24;            // bubbles at most
 export const ND = 160;           // drops at most
@@ -306,12 +306,13 @@ export const bubbleFrag = tgpu.fragmentFn({ in: { uv: d.vec2f }, out: d.vec4f })
 export class BubbleRenderer {
   private buf; private pipeline; private root;
   readonly f32 = new Float32Array(O_D + ND * 8);   // the uniform, filled in place each frame
-  constructor(root: TgpuRoot, format: GPUTextureFormat) {
+  /** lut: the colour by thickness, baked from lut.ts (tools/bake-lut.mjs, assets/film.bin) */
+  constructor(root: TgpuRoot, format: GPUTextureFormat, table: Uint8Array) {
     if (d.sizeOf(Params) !== this.f32.byteLength) throw new Error('Params layout mismatch');
     this.root = root;
     this.buf = root.createBuffer(Params).$usage('uniform');
     const lut = root.createBuffer(d.arrayOf(d.vec4f, LUT_NM + 1)).$usage('storage');
-    root.device.queue.writeBuffer(root.unwrap(lut), 0, filmTable(1.333, 0.6, 1) as Float32Array<ArrayBuffer>);
+    root.device.queue.writeBuffer(root.unwrap(lut), 0, table as Uint8Array<ArrayBuffer>);
     const group = root.createBindGroup(layout, { P: this.buf, lut });
     this.pipeline = root.createRenderPipeline({ vertex: common.fullScreenTriangle, fragment: bubbleFrag, targets: { format } }).with(group);
   }

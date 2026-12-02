@@ -3,13 +3,16 @@
 // the hole runs round it in a moment and the film flies off as drops. Swipe through them to burst a row.
 // Everything on screen is drawn by TypeGPU (gpu.ts); sim.ts is what the machine and the bubbles do.
 import { useEffect, useRef, useState } from 'react';
-import { PixelRatio, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { loadBytes } from '../../shared/assets';
+import { watchActive } from '../../shared/active';
 import { BubbleRenderer, ND, NB, RINGS, O_RINGS, O_COUNTS, O_DBOX, O_B, O_D } from './gpu';
 import { Machine } from './sim';
 
@@ -23,6 +26,7 @@ export default function BubbleMachine() {
   const [err, setErr] = useState('');
 
   useEffect(() => {
+    const app = watchActive();
     let alive = true, raf = 0, device: GPUDevice | null = null;
     const m = new Machine(W, H, ins.bottom);
     sim.current = m;
@@ -37,18 +41,19 @@ export default function BubbleMachine() {
         let ctx = canvas.current?.getContext('webgpu');
         for (let i = 0; !ctx && i < 30 && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         const c = ctx.canvas as unknown as { width: number; height: number };
         c.width = Math.round(W * pr); c.height = Math.round(H * pr);
         const format = navigator.gpu.getPreferredCanvasFormat();
         ctx.configure({ device, format, alphaMode: 'premultiplied' });
-        const r = new BubbleRenderer(root, format);
+        const r = new BubbleRenderer(root, format, await loadBytes(require('./assets/film.bin')));
         const ctxR = ctx;
         const sh = [0, 0, 0];
         let last = performance.now(), lastFeel = 0;
         const loop = () => {
           if (!alive) return;
           const now = performance.now();
+          if (!app.active) { last = now; raf = requestAnimationFrame(loop); return; }
           const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;
           m.step(dt);
           for (const e of m.events) {
@@ -92,7 +97,7 @@ export default function BubbleMachine() {
         raf = requestAnimationFrame(loop);
       } catch (e) { setErr(String((e as Error)?.message ?? e)); }
     })();
-    return () => { alive = false; cancelAnimationFrame(raf); sim.current = null; device?.destroy(); };
+    return () => { alive = false; app.stop(); cancelAnimationFrame(raf); sim.current = null; device?.destroy(); };
   }, [W, H, ins.bottom]);
 
   // the button runs the machine while it is held; anywhere else a touch bursts the bubble under it, and a swipe

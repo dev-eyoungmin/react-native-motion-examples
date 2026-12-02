@@ -25,6 +25,9 @@
     ],
     "splash": {
       "backgroundColor": "#FFFFFF"
+    },
+    "android": {
+      "package": "dev.motionexamples.app"
     }
   }
 }

@@ -58,13 +58,32 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 
 ```sh
 npm install
-npx expo run:ios
+npx expo run:ios        # or: npx expo run:android
 ```
 
-iOS only for now (tested on the iOS simulator). Expo SDK 58, React Native 0.88 (New Architecture, Hermes),
-TypeGPU 0.12, Skia (Graphite), Reanimated 4, Gesture Handler 3.
+iOS and Android. Expo SDK 58, React Native 0.88 (New Architecture, Hermes), TypeGPU 0.12, Skia (Graphite),
+Reanimated 4, Gesture Handler 3. WebGPU is Dawn: Metal on iOS, Vulkan on Android.
 
-A Release build for the simulator, without Metro: `scripts/build-sim.sh`.
+A Release build for the iOS simulator, without Metro: `scripts/build-sim.sh`. On Android:
+`npx expo run:android --variant release`.
+
+### Android
+
+All 14 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
+Release build, where every one holds a median of 60 fps with 2 to 4 ms of JS work a frame. The emulator draws with
+the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured.
+
+What is different on Android:
+
+- **Pixels:** a canvas is drawn at no more pixels than a 1080 × 2400 screen has, and scaled up on sharper screens
+  ([`src/shared/screen.ts`](src/shared/screen.ts)). A 1440 × 3200 phone would otherwise fill 4.6 million pixels a frame.
+- **Tilt:** Android reports the accelerometer the other way round from iOS; it is turned to match
+  ([`src/shared/tilt.ts`](src/shared/tilt.ts)).
+- **Back:** the back button returns to the list.
+
+**Frames:** the switch at the top of the list lays a meter over every example: frames a second (JS and UI thread),
+late frames, the slowest frame, JS time a frame, and GPU time from submit to done. The same numbers are logged once
+every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can be measured from a terminal.
 
 ## How an example is put together
 

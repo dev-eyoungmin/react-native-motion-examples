@@ -4,7 +4,7 @@
 // the screen (scene/ui.ts), TypeGPU crumples the row and draws the ball, its shadow and the bin (scene/gpu.ts);
 // scene/toss.ts is what the row does, scene/paper.ts how paper crumples.
 import { useEffect, useRef, useState } from 'react';
-import { AppState, PixelRatio, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +12,7 @@ import { Asset } from 'expo-asset';
 import * as Haptics from 'expo-haptics';
 import { Skia } from 'react-native-skia';
 import { tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
 import { DESK, MAILS, ROW, TOP, Ui, type Mail } from './scene/ui';
 import { MAXV, Renderer, VSTRIDE } from './scene/gpu';
 import { Toss } from './scene/toss';
@@ -41,7 +42,7 @@ export default function Crumple() {
         for (let i = 0; i < 30 && !ctx && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
         const c = ctx.canvas as unknown as { width: number; height: number; clientWidth: number; clientHeight: number };
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         c.width = Math.round(c.clientWidth * pr); c.height = Math.round(c.clientHeight * pr);
         const ui = new Ui(await loadFace());
         const mails = [...MAILS];

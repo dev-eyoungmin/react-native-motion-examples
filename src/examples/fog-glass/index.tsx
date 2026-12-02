@@ -4,13 +4,15 @@
 // TypeGPU: the fog field runs in compute shaders (engine/shaders.ts), drops and the squeegee on the JS thread
 // (engine/engine.ts). The photo is Steven Pisano's, CC BY 2.0 (assets/photo/SOURCES.md).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PixelRatio, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
-import { Accelerometer } from 'expo-sensors';
+import { pixelScale } from '../../shared/screen';
+import { watchActive } from '../../shared/active';
+import { onTilt } from '../../shared/tilt';
 import { Engine, makeLayout } from './engine/engine';
 import { loadPhoto } from './engine/assets';
 
@@ -25,6 +27,7 @@ export default function FogGlass() {
   const [err, setErr] = useState('');
 
   useEffect(() => {
+    const app = watchActive();
     let alive = true, raf = 0, device: GPUDevice | null = null;
     (async () => {
       try {
@@ -38,12 +41,14 @@ export default function FogGlass() {
         for (let i = 0; !ctx && i < 30 && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
         const c = ctx.canvas as unknown as { width: number; height: number; clientWidth: number; clientHeight: number };
-        c.width = Math.round(c.clientWidth * PixelRatio.get()); c.height = Math.round(c.clientHeight * PixelRatio.get());
+        const pr = pixelScale();
+        c.width = Math.round(c.clientWidth * pr); c.height = Math.round(c.clientHeight * pr);
         const e = new Engine(device, ctx, navigator.gpu.getPreferredCanvasFormat(), L, photo, [c.width, c.height], 0.8);
         engine.current = e;
         let last = performance.now(), lastUi = 0, tick = 0, scrapeT = 0;
         const loop = (now: number) => {
           if (!alive) return;
+          if (!app.active) { last = now; raf = requestAnimationFrame(loop); return; }
           const dt = Math.max(0, now - last) / 1000; last = now;
           e.frame(dt);
           // haptics: a soft grain while scraping fog, quick ticks (the squeak) on clean glass
@@ -55,14 +60,13 @@ export default function FogGlass() {
         raf = requestAnimationFrame(loop);
       } catch (er) { setErr(String((er as Error)?.message ?? er)); }
     })();
-    return () => { alive = false; cancelAnimationFrame(raf); engine.current = null; device?.destroy(); };
+    return () => { alive = false; app.stop(); cancelAnimationFrame(raf); engine.current = null; device?.destroy(); };
   }, [L]);
 
   // shake the phone = shake the blade dry
   useEffect(() => {
     let lastShake = 0;
-    Accelerometer.setUpdateInterval(50);
-    const sub = Accelerometer.addListener(({ x, y, z }) => {
+    const sub = onTilt(50, (x, y, z) => {
       const g = Math.hypot(x, y, z), now = Date.now();
       if (g > 2.4 && now - lastShake > 900) { lastShake = now; shake(); }
     });

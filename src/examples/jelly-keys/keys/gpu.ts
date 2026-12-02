@@ -127,7 +127,7 @@ const bgAt = (p: d.v2f) => {
   const ox = std.floor((P.res.x - BW) * 0.5);   // the design is centred; its flat edges clamp
   let ty = d.f32(p.y);
   if (p.y > SPLIT_Y) {
-    ty = p.y + (BH - P.res.y);
+    ty = std.max(p.y + (BH - P.res.y), SPLIT_Y);   // on a taller screen the empty row between the two goes on
   }
   return std.textureSampleLevel(layout.$.bg, layout.$.smp, d.vec2f((p.x - ox) / BW, ty / BH), 0).xyz;
 };

@@ -5,12 +5,13 @@
 // It is built of toy bricks: drag to turn it, pinch to look closer; lay the phone flat to look down on it. Skia paints
 // the bricks' faces (tex.ts), the world is the tree and its snow (world.ts), TypeGPU draws the bricks (gpu.ts).
 import { useEffect, useRef, useState } from 'react';
-import { AppState, PixelRatio, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
-import { Accelerometer } from 'expo-sensors';
 import { d, tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { onTilt } from '../../shared/tilt';
 import { paintAtlas } from './tex';
 import { MAXC, MAXG, MAXS, SSTRIDE, STRIDE, World } from './world';
 import { Renderer } from './gpu';
@@ -58,7 +59,7 @@ export default function FlakeTree() {
         for (let i = 0; i < 30 && !ctx && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
         const c = ctx.canvas as unknown as { width: number; height: number; clientWidth: number; clientHeight: number };
-        const pxPerPt = PixelRatio.get();
+        const pxPerPt = pixelScale();
         c.width = Math.round(c.clientWidth * pxPerPt); c.height = Math.round(c.clientHeight * pxPerPt);
         const cw = c.width || Math.round(W * pxPerPt), ch = c.height || Math.round(H * pxPerPt);
         const atlas = paintAtlas();
@@ -116,8 +117,7 @@ export default function FlakeTree() {
         };
         // once it is a tree: the phone laid flat looks down on it; picked up again, from the side. A jolt shakes the snow off
         let az = 0, flat = false, lp: [number, number, number] | null = null, lastShake = 0;
-        Accelerometer.setUpdateInterval(33);
-        accel = Accelerometer.addListener(({ x, y, z }) => {
+        accel = onTilt(33, (x, y, z) => {
           az = z;
           if (!lp) lp = [x, y, z];
           const j = Math.hypot(x - lp[0], y - lp[1], z - lp[2]);

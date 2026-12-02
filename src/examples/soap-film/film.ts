@@ -11,7 +11,7 @@
 // lut.ts), over the toast's dark glass, with the border of liquid along the frame. When it bursts, a hole opens
 // from the thinnest place with a bright rim that sheds drops.
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
-import { LUT_NM, filmTable } from './lut';
+import { LUT_NM } from './lut';
 import { Multigrid } from './poisson';
 
 export const CELLS = 2;                     // grid cells a point
@@ -42,6 +42,18 @@ const forL = tgpu.bindGroupLayout({
   mean: { storage: arr },
   hOut: { storage: arr, access: 'mutable' },
   wOut: { storage: arr, access: 'mutable' },
+});
+// ---- a fresh film
+const InitP = d.struct({
+  n: d.vec4u,                          // nx, ny, -, -
+  waves: d.arrayOf(d.vec4f, 5),        // bumps: phase, across, down, how much
+  swirls: d.arrayOf(d.vec4f, 4),       // swirls: centre x, y (cells), size (cells), how fast
+});
+const initL = tgpu.bindGroupLayout({
+  I: { uniform: InitP },
+  h: { storage: arr, access: 'mutable' },
+  w: { storage: arr, access: 'mutable' },
+  psi: { storage: arr, access: 'mutable' },
 });
 const meanL = tgpu.bindGroupLayout({
   P: { uniform: SimP },
@@ -267,10 +279,11 @@ export class FilmGPU {
   private advect; private forces; private avg; private render; private mg: Multigrid;
   private gAdv; private gFor; private gMean; private gRen;
   private device: GPUDevice;
-  private hBuf: Float32Array | null = null; private wBuf: Float32Array | null = null; private zero: Float32Array | null = null;     // reset()'s scratch: filled afresh each time (zero never is)
+  private I; private init; private gInit;
   steps = 0;
 
-  constructor(private root: TgpuRoot, format: GPUTextureFormat, readonly wPt: number, readonly hPt: number) {
+  /** table: the colour by thickness, baked from lut.ts (tools/bake-lut.mjs, assets/film.bin) */
+  constructor(private root: TgpuRoot, format: GPUTextureFormat, readonly wPt: number, readonly hPt: number, table: Uint8Array) {
     this.device = root.device;
     const nx = Math.max(32, Math.round((wPt * CELLS) / 32) * 32), ny = Math.max(32, Math.round((hPt * CELLS) / 32) * 32);   // halves cleanly, for the multigrid
     this.nx = nx; this.ny = ny;
@@ -278,7 +291,7 @@ export class FilmGPU {
     this.hA = buf(nx * ny); this.hB = buf(nx * ny); this.wA = buf(nx * ny); this.wB = buf(nx * ny);
     this.psi = buf(nx * ny); this.mean = buf(4);
     this.lut = root.createBuffer(d.arrayOf(d.vec4f, LUT_NM + 1)).$usage('storage');
-    this.device.queue.writeBuffer(root.unwrap(this.lut), 0, filmTable(1.34, 0.6, 1) as Float32Array<ArrayBuffer>);
+    this.device.queue.writeBuffer(root.unwrap(this.lut), 0, table as Uint8Array<ArrayBuffer>);
     this.P = root.createBuffer(SimP).$usage('uniform');
     this.R = root.createBuffer(RenderP).$usage('uniform');
 
@@ -356,6 +369,30 @@ export class FilmGPU {
       forL.$.hOut[i] = std.max(h, 6);
       forL.$.wOut[i] = w;
     });
+    this.I = root.createBuffer(InitP).$usage('uniform');
+    this.init = root.createGuardedComputePipeline((xu, yu) => {
+      'use gpu';
+      const I = initL.$.I;
+      const x = d.f32(xu);
+      const y = d.f32(yu);
+      const sv = y / d.f32(I.n.y - 1);
+      let n = d.f32(0);
+      for (let k = 0; k < 5; k++) {
+        const wv = I.waves[k];
+        n = n + wv.w * std.sin(x * wv.y + y * wv.z + wv.x);
+      }
+      let v = d.f32(0);
+      for (let k = 0; k < 4; k++) {
+        const sw = I.swirls[k];
+        const dx = x - sw.x;
+        const dy = y - sw.y;
+        v = v + sw.w * std.exp(-(dx * dx + dy * dy) / (2 * sw.z * sw.z));
+      }
+      const i = d.i32(yu * I.n.x + xu);
+      initL.$.h[i] = (220 + 500 * std.pow(sv, 0.9)) * (1 + n);
+      initL.$.w[i] = v;
+      initL.$.psi[i] = 0;
+    });
     this.avg = root.createGuardedComputePipeline(() => {
       'use gpu';
       const P = meanL.$.P;
@@ -374,6 +411,7 @@ export class FilmGPU {
     this.gAdv = root.createBindGroup(advL, { P: this.P, psi: this.psi, hIn: this.hA, wIn: this.wA, hOut: this.hB, wOut: this.wB });
     this.gFor = root.createBindGroup(forL, { P: this.P, hIn: this.hB, wIn: this.wB, mean: this.mean, hOut: this.hA, wOut: this.wA });
     this.gMean = root.createBindGroup(meanL, { P: this.P, h: this.hA, mean: this.mean });
+    this.gInit = root.createBindGroup(initL, { I: this.I, h: this.hA, w: this.wA, psi: this.psi });
     this.gRen = root.createBindGroup(renL, { R: this.R, h: this.hA, lut: this.lut });
     this.mg = new Multigrid(root, nx, ny, this.psi, this.wA);
     this.render = root.createRenderPipeline({
@@ -383,42 +421,31 @@ export class FilmGPU {
     this.advect.sizeUniform.write(d.vec3u(nx, ny, 1));
     this.forces.sizeUniform.write(d.vec3u(nx, ny, 1));
     this.avg.sizeUniform.write(d.vec3u(1, 1, 1));
+    this.init.sizeUniform.write(d.vec3u(nx, ny, 1));
   }
 
-  /** a fresh film: thick, thinner up top, a little uneven */
+  /** a fresh film: thick, thinner up top, a little uneven. Its few random shapes are chosen here; the GPU fills the
+   *  grid with them (a JS loop over every cell took a moment the toast's first frames could not spare) */
   reset(seed: number) {
     const { nx, ny } = this;
-    const h = (this.hBuf ??= new Float32Array(nx * ny));
     let s = seed * 9301 + 49297;
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
     // thick enough at the foot for the vivid second and third orders (magenta, blue, green, gold), not so thick that
     // it washes out into the pale higher ones; a few broad bumps (sums of sines: cheap, smooth)
-    const waves: [number, number, number, number][] = [];
-    for (let k = 0; k < 5; k++) waves.push([rnd() * 6.28, 0.004 + 0.012 * rnd(), 0.004 + 0.02 * rnd(), 0.06]);
+    const waves = Array.from({ length: 5 }, () => d.vec4f(rnd() * 6.28, 0.004 + 0.012 * rnd(), 0.004 + 0.02 * rnd(), 0.06));
     // and a few slow swirls, as a film just pulled out has: they marble the bands before the air stills them
-    const swirls: [number, number, number, number][] = [];
-    for (let k = 0; k < 4; k++) {
+    const swirls = Array.from({ length: 4 }, () => {
       const sg = 0.22 * ny * (0.8 + 0.5 * rnd());
-      swirls.push([nx * (0.12 + 0.76 * rnd()), ny * (0.25 + 0.5 * rnd()), sg, (rnd() < 0.5 ? -1 : 1) * (1.1 + 0.7 * rnd()) / sg]);
-    }
-    const w = (this.wBuf ??= new Float32Array(nx * ny));
-    for (let y = 0; y < ny; y++) {
-      const sv = y / (ny - 1);
-      for (let x = 0; x < nx; x++) {
-        let n = 0;
-        for (const [ph, fx, fy, a] of waves) n += a * Math.sin(x * fx + y * fy + ph);
-        h[y * nx + x] = (220 + 500 * Math.pow(sv, 0.9)) * (1 + n);
-        let v = 0;
-        for (const [cx, cy, sg, a] of swirls) v += a * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * sg * sg));
-        w[y * nx + x] = v;
-      }
-    }
-    const q = this.device.queue;
-    q.writeBuffer(this.root.unwrap(this.hA), 0, h as Float32Array<ArrayBuffer>);
-    q.writeBuffer(this.root.unwrap(this.wA), 0, w as Float32Array<ArrayBuffer>);
-    q.writeBuffer(this.root.unwrap(this.psi), 0, (this.zero ??= new Float32Array(nx * ny)) as Float32Array<ArrayBuffer>);
-    let m = 0; for (let i = 0; i < h.length; i += 97) m += h[i];
-    q.writeBuffer(this.root.unwrap(this.mean), 0, new Float32Array([m / Math.ceil(h.length / 97), 0, 0, 0]) as Float32Array<ArrayBuffer>);
+      return d.vec4f(nx * (0.12 + 0.76 * rnd()), ny * (0.25 + 0.5 * rnd()), sg, (rnd() < 0.5 ? -1 : 1) * (1.1 + 0.7 * rnd()) / sg);
+    });
+    this.I.write({ n: d.vec4u(nx, ny, 0, 0), waves, swirls });
+    this.P.writePartial({ n: d.vec4u(nx, ny, 0, 0) });                // the mean below reads the grid's size from here
+    const enc = this.device.createCommandEncoder();
+    const pass = enc.beginComputePass();
+    this.init.pipeline.with(this.gInit).with(pass).dispatchWorkgroups(Math.ceil(nx / 16), Math.ceil(ny / 16));
+    this.avg.pipeline.with(this.gMean).with(pass).dispatchWorkgroups(1, 1);
+    pass.end();
+    this.device.queue.submit([enc.finish()]);
     this.steps = 0;
   }
 

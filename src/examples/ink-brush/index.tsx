@@ -3,12 +3,14 @@
 // Paint with your finger too: slow is wide and wet, fast is thin, and the brush runs dry the longer you paint.
 // The paper and the ink are worked out and drawn by TypeGPU (gpu.ts); brush.ts holds the paintings as strokes.
 import { useEffect, useRef, useState } from 'react';
-import { PixelRatio, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { d, tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { watchActive } from '../../shared/active';
 import { InkEngine, MAXDABS } from './gpu';
 import { Painter, SCENES, type Dab, type SceneId } from './brush';
 
@@ -33,6 +35,7 @@ export default function InkBrush() {
   };
 
   useEffect(() => {
+    const app = watchActive();
     let alive = true, raf = 0, device: GPUDevice | null = null;
     (async () => {
       try {
@@ -45,7 +48,7 @@ export default function InkBrush() {
         let ctx = canvas.current?.getContext('webgpu');
         for (let i = 0; !ctx && i < 30 && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         const c = ctx.canvas as unknown as { width: number; height: number };
         c.width = Math.round(W * pr); c.height = Math.round(H * pr);
         const format = navigator.gpu.getPreferredCanvasFormat();
@@ -61,6 +64,7 @@ export default function InkBrush() {
         const loop = () => {
           if (!alive) return;
           const now = performance.now();
+          if (!app.active) { last = now; raf = requestAnimationFrame(loop); return; }
           const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;
           dabs.length = 0;
           st.painter?.step(dt, dabs, 1 / GX);
@@ -89,7 +93,7 @@ export default function InkBrush() {
         raf = requestAnimationFrame(loop);
       } catch (er) { setErr(String((er as Error)?.message ?? er)); }
     })();
-    return () => { alive = false; cancelAnimationFrame(raf); engine.current = null; device?.destroy(); };
+    return () => { alive = false; app.stop(); cancelAnimationFrame(raf); engine.current = null; device?.destroy(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, H]);
 

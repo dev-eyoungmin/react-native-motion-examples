@@ -6,13 +6,16 @@ import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { Accelerometer } from 'expo-sensors';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, PixelRatio, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { d, tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { loadBytes } from '../../shared/assets';
+import { onTilt } from '../../shared/tilt';
 import { FilmGPU } from './film';
 
 const STEP_RATE = 144;            // film steps a second
@@ -84,7 +87,7 @@ function FilmToast({ toast, width, bottom, onUndo }: { toast: Toast; width: numb
         for (let i = 0; i < 40 && !ctx && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
         const c = ctx.canvas as unknown as { width: number; height: number; clientWidth: number; clientHeight: number };
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         c.width = Math.round(width * pr); c.height = Math.round(TH * pr);
         const adapter = await navigator.gpu.requestAdapter();
         if (!adapter) throw new Error('no WebGPU adapter');
@@ -93,11 +96,11 @@ function FilmToast({ toast, width, bottom, onUndo }: { toast: Toast; width: numb
         device.addEventListener?.('uncapturederror', (ev: Event) => { const m = String((ev as GPUUncapturedErrorEvent).error?.message ?? ev).slice(0, 300); setErr((p) => p || m); });
         const format = navigator.gpu.getPreferredCanvasFormat();
         ctx.configure({ device, format, alphaMode: 'premultiplied' });
-        const film = new FilmGPU(tgpu.initFromDevice({ device }), format, width, TH);
+        const film = new FilmGPU(tgpu.initFromDevice({ device }), format, width, TH, await loadBytes(require('./assets/film.bin')));
+        if (!alive) return;
         if (await Accelerometer.isAvailableAsync().catch(() => false) && alive) {      // unmounted meanwhile: no listener to leak
-          Accelerometer.setUpdateInterval(33);
           // gravity across the screen (device x right, y up); a phone lying flat still drains downwards a little
-          accel = Accelerometer.addListener(({ x, y }) => { toast.tiltTo = { x: x, y: -y + 0.35 }; });
+          accel = onTilt(33, (x, y) => { toast.tiltTo = { x: x, y: -y + 0.35 }; });
         }
         // warm up: TypeGPU builds its shaders and pipelines on first use, which takes a second; do it now, unseen
         film.reset(1);

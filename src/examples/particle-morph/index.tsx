@@ -2,19 +2,23 @@
 // in the painting's own colours, into a landmark standing in 3D: the Eiffel Tower, the Leaning Tower of Pisa or Big
 // Ben. Tap to change it, tap again to put the painting back; drag to turn the landmark.
 // TypeGPU moves and draws the particles (gpu.ts); shapes.ts builds the landmarks from their proportions and decides
-// which pixel goes where (the painting's top row to the landmark's top).
+// which pixel goes where (the painting's top row to the landmark's top), ahead of time: tools/bake-landmarks.mjs keeps
+// the answer in assets/<landmark>.bin, so that choosing a landmark costs the phone nothing.
 import { useEffect, useRef, useState } from 'react';
-import { PixelRatio, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { d, tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
+import { watchActive } from '../../shared/active';
 import { loadBytes } from '../../shared/assets';
 import { COLS, Engine, N, ROWS } from './gpu';
-import { LANDMARKS, landmark, matchByPlace, type LandmarkId } from './shapes';
+import { LANDMARKS, type LandmarkId } from './shapes';
 
+const GOALS: Record<LandmarkId, number> = { eiffel: require('./assets/eiffel.bin'), pisa: require('./assets/pisa.bin'), bigben: require('./assets/bigben.bin') };
 const PICTURES = [
   { id: 'pearl', name: 'Vermeer', file: require('./assets/pearl.bin') },
   { id: 'starry', name: 'Van Gogh', file: require('./assets/starry.bin') },
@@ -46,6 +50,7 @@ export default function ParticleMorph() {
 
   // the GPU, the loop
   useEffect(() => {
+    const app = watchActive();
     let alive = true, raf = 0, device: GPUDevice | null = null;
     (async () => {
       try {
@@ -58,7 +63,7 @@ export default function ParticleMorph() {
         let ctx = canvas.current?.getContext('webgpu');
         for (let i = 0; !ctx && i < 30 && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         const c = ctx.canvas as unknown as { width: number; height: number };
         c.width = Math.round(W * pr); c.height = Math.round(H * pr);
         const format = navigator.gpu.getPreferredCanvasFormat();
@@ -74,6 +79,7 @@ export default function ParticleMorph() {
         const loop = () => {
           if (!alive) return;
           const now = performance.now();
+          if (!app.active) { last = now; raf = requestAnimationFrame(loop); return; }
           const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now;
           time += dt; st.since += dt;
           // the turn eases in (after the morph, and again after a drag) rather than starting at full speed
@@ -98,7 +104,7 @@ export default function ParticleMorph() {
         raf = requestAnimationFrame(loop);
       } catch (er) { setErr(String((er as Error)?.message ?? er)); }
     })();
-    return () => { alive = false; cancelAnimationFrame(raf); engine.current?.destroy(); engine.current = null; device?.destroy(); };
+    return () => { alive = false; app.stop(); cancelAnimationFrame(raf); engine.current?.destroy(); engine.current = null; device?.destroy(); };
   }, [W, H, aspect, st]);
 
   // the painting's colours
@@ -110,24 +116,34 @@ export default function ParticleMorph() {
     return () => { on = false; };
   }, [picture, ready]);
 
-  // where each particle goes on the landmark (worked out once a landmark is chosen, not when it is tapped)
-  // (kept once worked out: coming back to a landmark only uploads it)
-  const goals = useRef(new Map<LandmarkId, { goal: Float32Array; radius: number }>()).current;
+  // where each particle goes on the landmark: baked (tools/bake-landmarks.mjs), read when a landmark is first chosen
+  // and kept: coming back to a landmark only uploads it
+  const goals = useRef(new Map<LandmarkId, Promise<{ goal: Float32Array; radius: number }>>()).current;
   const work = (id: LandmarkId) => {
     let g = goals.get(id);
     if (!g) {
-      const pts = landmark(id, N, HEIGHT, MID_Y);
-      let r = 0;
-      for (let i = 0; i < N; i++) r = Math.max(r, Math.hypot(pts[i * 3], pts[i * 3 + 2]));
-      goals.set(id, g = { goal: matchByPlace(pts, COLS, ROWS), radius: r });
+      g = loadBytes(GOALS[id]).then((b) => {
+        const q = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + N * 6)), goal = new Float32Array(N * 4);
+        let y0 = Infinity, y1 = -Infinity, r = 0;
+        for (let i = 0; i < N; i++) { const y = q[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const k = 1 / 16384, span = 1 / (y1 - y0);
+        for (let i = 0; i < N; i++) {
+          const x = q[i * 3] * k, y = q[i * 3 + 1], z = q[i * 3 + 2] * k;
+          goal[i * 4] = x; goal[i * 4 + 1] = y * k; goal[i * 4 + 2] = z; goal[i * 4 + 3] = (y - y0) * span;
+          r = Math.max(r, Math.hypot(x, z));
+        }
+        return { goal, radius: r };
+      });
+      goals.set(id, g);
     }
     return g;
   };
+  useEffect(() => { if (ready) for (const l of LANDMARKS) void work(l.id).catch(() => {}); }, [ready]);   // all three, before they are asked for
   useEffect(() => {
     if (!ready) return;
-    const g = work(place);
-    st.radius = g.radius;
-    engine.current?.setGoal(g.goal);
+    let on = true;
+    work(place).then((g) => { if (!on) return; st.radius = g.radius; engine.current?.setGoal(g.goal); }).catch((er) => setErr(String(er)));
+    return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place, ready, st]);
 

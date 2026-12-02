@@ -58,13 +58,33 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 
 ```sh
 npm install
-npx expo run:ios
+npx expo run:ios        # 또는: npx expo run:android
 ```
 
-현재는 iOS 전용입니다 (iOS 시뮬레이터에서 테스트). Expo SDK 58, React Native 0.88 (New Architecture, Hermes),
-TypeGPU 0.12, Skia (Graphite), Reanimated 4, Gesture Handler 3.
+iOS와 Android에서 실행됩니다. Expo SDK 58, React Native 0.88 (New Architecture, Hermes), TypeGPU 0.12,
+Skia (Graphite), Reanimated 4, Gesture Handler 3. WebGPU 구현은 Dawn이며 iOS에서는 Metal, Android에서는
+Vulkan을 씁니다.
 
-Metro 없이 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`.
+Metro 없이 iOS 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`. Android는
+`npx expo run:android --variant release`.
+
+### Android
+
+14개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
+시험했고, 모든 예제가 중앙값 60fps, 프레임당 JS 작업 2~4ms를 유지했습니다. 다만 에뮬레이터는 Mac의 GPU로
+그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다.
+
+Android에서 달라지는 점:
+
+- **해상도:** 캔버스는 1080 × 2400 화면의 픽셀 수까지만 그리고, 더 선명한 화면에서는 확대해 보여 줍니다
+  ([`src/shared/screen.ts`](src/shared/screen.ts)). 그러지 않으면 1440 × 3200 폰은 프레임마다 460만 픽셀을 그려야 합니다.
+- **기울기:** Android의 가속도계는 iOS와 방향이 반대라 같은 방향으로 맞춥니다
+  ([`src/shared/tilt.ts`](src/shared/tilt.ts)).
+- **뒤로 가기:** 뒤로 가기 버튼을 누르면 목록으로 돌아갑니다.
+
+**Frames:** 목록 위쪽의 스위치를 켜면 모든 예제 위에 측정값이 표시됩니다. 초당 프레임(JS, UI 스레드), 늦은 프레임,
+가장 느린 프레임, 프레임당 JS 시간, 제출부터 완료까지의 GPU 시간입니다. 같은 값이 0.5초마다 `FRAME` 로그로도
+남아(`adb logcat | grep FRAME`) 실기기를 터미널에서 측정할 수 있습니다.
 
 ## 예제 구조
 

@@ -4,11 +4,12 @@
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, PixelRatio, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas, type CanvasRef } from 'react-native-webgpu';
 import { tgpu } from 'typegpu';
+import { pixelScale } from '../../shared/screen';
 import { loadBytes } from '../../shared/assets';
 import { JellyGPU } from './jelly';
 
@@ -35,7 +36,7 @@ export default function JellyPress() {
         for (let i = 0; i < 40 && !ctx && alive; i++) { await new Promise((r) => setTimeout(r, 50)); ctx = canvas.current?.getContext('webgpu'); }
         if (!ctx || !alive) return;
         const c = ctx.canvas as unknown as { width: number; height: number };
-        const pr = PixelRatio.get();
+        const pr = pixelScale();
         c.width = Math.round(CW * pr); c.height = Math.round(CH * pr);
         const labels = await Promise.all([loadBytes(require('./assets/label-send.bin')), loadBytes(require('./assets/label-sent.bin'))]);
         const adapter = await navigator.gpu.requestAdapter();

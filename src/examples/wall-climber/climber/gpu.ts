@@ -1,5 +1,6 @@
 // Wall Climber renderer (v2) — TypeGPU, one full-screen fragment.
-// Wall: a texture Skia draws (wall.ts: glazed tiles + sticky prints), sampled straight and through the jelly. Each figure: round-cone capsules along the skeleton (+ sticky strands), merged with a smooth minimum
+// Wall: a texture Skia draws once (wall.ts: glazed tiles), with the sticky prints over it (prints.ts: drawn once each,
+// faded here by their age), sampled straight and through the jelly. Each figure: round-cone capsules along the skeleton (+ sticky strands), merged with a smooth minimum
 // that also carries the gradient, so the normals are analytic (one distance pass per pixel, no finite differences).
 // Two layers: the part pressed on the wall and the part lifted off it — a capsule is pushed out of the layer it doesn't
 // belong to by its lift z — so a half that folds over the other keeps its own edge, shadow and refraction instead of
@@ -7,6 +8,7 @@
 // glitter flakes fixed in the material (they ride along and wink as the limb turns), and a moulded face on the front side.
 import { common, d, std, tgpu, type TgpuRoot } from 'typegpu';
 import { BONES, STRANDS, type ClimberSim } from './sim';
+import { PRINT_LIFE, type Prints } from './prints';
 
 export const NB = BONES.length, NC = NB + STRANDS, MAXBODY = 4, NCAP = NC * MAXBODY;
 
@@ -19,12 +21,21 @@ const U = d.struct({
   rz: d.arrayOf(d.vec4f, NCAP),          // radius at a, at b, lift z at a, at b
   ex: d.arrayOf(d.vec4f, NCAP),          // rest length, glitter seed, is-strand, 0
 });
-const layout = tgpu.bindGroupLayout({ U: { uniform: U }, wall: { texture: d.texture2d(d.f32) }, smp: { sampler: 'filtering' } });
+const layout = tgpu.bindGroupLayout({
+  U: { uniform: U }, wall: { texture: d.texture2d(d.f32) }, smp: { sampler: 'filtering' },
+  prints: { texture: d.texture2d(d.f32) }, born: { texture: d.texture2d(d.f32), sampleType: 'unfilterable-float' },
+});
 
-/** the wall Skia drew (wall.ts), at a design-space point */
+/** the wall at a design-space point: the tiles Skia drew (wall.ts), the prints on them (prints.ts) as faded as their age */
 const tiles = (p: d.v2f) => {
   'use gpu';
-  return std.textureSampleLevel(layout.$.wall, layout.$.smp, p.div(layout.$.U.res), 0).xyz;
+  const uv = p.div(layout.$.U.res);
+  const wall = std.textureSampleLevel(layout.$.wall, layout.$.smp, uv, 0).xyz;
+  const pr = std.textureSampleLevel(layout.$.prints, layout.$.smp, uv, 0);
+  const at = d.vec2i(std.min(uv.mul(d.vec2f(std.textureDimensions(layout.$.born))), d.vec2f(std.textureDimensions(layout.$.born)).sub(1)));
+  const age = layout.$.U.time - std.textureLoad(layout.$.born, at, 0).x;
+  const fade = std.pow(1 - std.saturate(age / PRINT_LIFE), 1.6) * 0.4;     // the colour was kept 2.5x
+  return wall.mul(1 - pr.w * fade).add(pr.xyz.mul(fade));
 };
 
 const KM = 14;     // how far capsules melt into each other (px)
@@ -261,11 +272,11 @@ const OB = 4, OI = OB + MAXBODY * 4, OF = OI + MAXBODY * 4, OA = OF + MAXBODY * 
 export class ClimberRenderer {
   private buf; private pipe;
   private f32 = new Float32Array(OE + NCAP * 4);   // the whole uniform, filled in place every frame
-  constructor(private root: TgpuRoot, format: GPUTextureFormat, private res: [number, number], wall: GPUTexture) {
+  constructor(private root: TgpuRoot, format: GPUTextureFormat, private res: [number, number], wall: GPUTexture, prints: Prints) {
     if (d.sizeOf(U) !== this.f32.byteLength) throw new Error('climber uniform layout mismatch');
     this.buf = root.createBuffer(U).$usage('uniform');
     const smp = root.createSampler({ magFilter: 'linear', minFilter: 'linear' });
-    this.pipe = root.createRenderPipeline({ vertex: common.fullScreenTriangle, fragment: climberFrag, targets: { format } }).with(root.createBindGroup(layout, { U: this.buf, wall: wall.createView(), smp }));
+    this.pipe = root.createRenderPipeline({ vertex: common.fullScreenTriangle, fragment: climberFrag, targets: { format } }).with(root.createBindGroup(layout, { U: this.buf, wall: wall.createView(), smp, prints: prints.color.createView(), born: prints.born.createView() }));
     this.f32[0] = res[0]; this.f32[1] = res[1];
   }
   draw(sim: ClimberSim, t: number, view: GPUTextureView) {
