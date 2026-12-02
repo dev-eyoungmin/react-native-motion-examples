@@ -28,12 +28,12 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
   <tr>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
     <td align="center"><img src="docs/media/groove.gif" width="180" alt="Groove"><br><a href="src/examples/groove"><b>Groove</b></a></td>
-    <td></td>
-    <td></td>
+    <td align="center"><img src="docs/media/lights-on.gif" width="180" alt="Lights On"><br><a href="src/examples/lights-on"><b>Lights On</b></a></td>
+    <td align="center"><img src="docs/media/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
   </tr>
 </table>
 
-<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo).</sub>
+<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5).</sub>
 
 ## Examples
 
@@ -53,6 +53,8 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 | [Jelly Pad](src/examples/jelly-pad) | A number pad whose digits fly out as jelly and stick together into one amount |
 | [Jelly Keys](src/examples/jelly-keys) | A keyboard whose letters fly out as jelly and set into ink when you hit space |
 | [Wall Climber](src/examples/wall-climber) | Throw a sticky jelly man at the wall, then peel him off like a sticker |
+| [Lights On](src/examples/lights-on) | Pull a brass cord to light a Christmas tree, then watch the garland, star and room light up. Pull again to switch it off |
+| [Tree Refresh](src/examples/tree-refresh) | Pull down the inbox to reveal a fir that lights up from the bottom and turns while new mail arrives |
 
 ## Run
 
@@ -69,8 +71,8 @@ A Release build for the iOS simulator, without Metro: `scripts/build-sim.sh`. On
 
 ### Android
 
-All 14 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
-Release build, where every one holds a median of 60 fps with 2 to 4 ms of JS work a frame. The emulator draws with
+All 16 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
+Release build, where every one holds a median of 60 fps with 2 to 5 ms of JS work a frame. The emulator draws with
 the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured.
 
 What is different on Android:
@@ -80,6 +82,8 @@ What is different on Android:
 - **Tilt:** Android reports the accelerometer the other way round from iOS; it is turned to match
   ([`src/shared/tilt.ts`](src/shared/tilt.ts)).
 - **Back:** the back button returns to the list.
+- **Pulling past the top:** Tree Refresh pulls the inbox down past its top, which an Android list will not do. There
+  the list starts scrolled down past an empty band the tree stands in, and pulling scrolls the band into view.
 
 **Frames:** the switch at the top of the list lays a meter over every example: frames a second (JS and UI thread),
 late frames, the slowest frame, JS time a frame, and GPU time from submit to done. The same numbers are logged once

@@ -28,12 +28,12 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
   <tr>
     <td align="center"><img src="docs/media/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="src/examples/wall-climber"><b>Wall Climber</b></a></td>
     <td align="center"><img src="docs/media/groove.gif" width="180" alt="Groove"><br><a href="src/examples/groove"><b>Groove</b></a></td>
-    <td></td>
-    <td></td>
+    <td align="center"><img src="docs/media/lights-on.gif" width="180" alt="Lights On"><br><a href="src/examples/lights-on"><b>Lights On</b></a></td>
+    <td align="center"><img src="docs/media/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
   </tr>
 </table>
 
-<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo)에서 녹화했습니다.</sub>
+<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5)에서 녹화했습니다.</sub>
 
 ## 예제
 
@@ -53,6 +53,8 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Jelly Pad](src/examples/jelly-pad) | 숫자 키패드의 숫자가 젤리로 날아가 하나의 금액으로 뭉칩니다 |
 | [Jelly Keys](src/examples/jelly-keys) | 키보드 글자가 젤리로 날아가 단어가 되고, 스페이스를 누르면 잉크로 굳습니다 |
 | [Wall Climber](src/examples/wall-climber) | 끈적한 젤리 인형을 벽에 던지고, 스티커처럼 떼어냅니다 |
+| [Lights On](src/examples/lights-on) | 놋쇠 손잡이를 당기면 트리와 가랜드, 별, 방이 차례로 밝혀집니다. 다시 당기면 꺼집니다 |
+| [Tree Refresh](src/examples/tree-refresh) | 받은편지함을 당기면 전나무가 드러나 아래부터 켜지고, 새 메일을 기다리는 동안 천천히 회전합니다 |
 
 ## 실행
 
@@ -70,8 +72,8 @@ Metro 없이 iOS 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`. Andr
 
 ### Android
 
-14개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
-시험했고, 모든 예제가 중앙값 60fps, 프레임당 JS 작업 2~4ms를 유지했습니다. 다만 에뮬레이터는 Mac의 GPU로
+16개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
+시험했고, 모든 예제가 중앙값 60fps, 프레임당 JS 작업 2~5ms를 유지했습니다. 다만 에뮬레이터는 Mac의 GPU로
 그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다.
 
 Android에서 달라지는 점:
@@ -81,6 +83,8 @@ Android에서 달라지는 점:
 - **기울기:** Android의 가속도계는 iOS와 방향이 반대라 같은 방향으로 맞춥니다
   ([`src/shared/tilt.ts`](src/shared/tilt.ts)).
 - **뒤로 가기:** 뒤로 가기 버튼을 누르면 목록으로 돌아갑니다.
+- **맨 위 너머로 당기기:** Tree Refresh는 받은편지함을 맨 위 너머로 당기는데, Android 목록은 그렇게 당겨지지 않습니다.
+  그래서 Android에서는 트리가 들어갈 빈 띠를 목록 위에 두고 그만큼 내려간 상태로 시작해, 당기면 그 띠가 드러납니다.
 
 **Frames:** 목록 위쪽의 스위치를 켜면 모든 예제 위에 측정값이 표시됩니다. 초당 프레임(JS, UI 스레드), 늦은 프레임,
 가장 느린 프레임, 프레임당 JS 시간, 제출부터 완료까지의 GPU 시간입니다. 같은 값이 0.5초마다 `FRAME` 로그로도

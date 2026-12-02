@@ -10,8 +10,10 @@ import InkBrush from './ink-brush';
 import JellyKeys from './jelly-keys';
 import JellyPad from './jelly-pad';
 import JellyPress from './jelly-press';
+import LightsOn from './lights-on';
 import ParticleMorph from './particle-morph';
 import SoapFilm from './soap-film';
+import TreeRefresh from './tree-refresh';
 import WallClimber from './wall-climber';
 
 export type Example = {
@@ -39,4 +41,6 @@ export const EXAMPLES: Example[] = [
   { id: 'jelly-pad', title: 'Jelly Pad', blurb: 'A number pad whose digits fly out as jelly and stick together into one amount.', Screen: JellyPad },
   { id: 'jelly-keys', title: 'Jelly Keys', blurb: 'A keyboard whose letters fly out as jelly, join into the word and set when you hit space.', Screen: JellyKeys },
   { id: 'wall-climber', title: 'Wall Climber', blurb: 'Throw a sticky jelly man at the wall, then peel him off like a sticker.', Screen: WallClimber },
+  { id: 'lights-on', title: 'Lights On', blurb: 'Pull the brass cord to light up a Christmas tree and its room. Pull again to switch it off.', dark: true, Screen: LightsOn },
+  { id: 'tree-refresh', title: 'Tree Refresh', blurb: 'Pull down the inbox to light the Christmas tree. It turns while new mail arrives.', dark: true, Screen: TreeRefresh },
 ];
