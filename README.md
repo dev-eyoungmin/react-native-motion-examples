@@ -35,6 +35,8 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 
 <sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5).</sub>
 
+The same 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
+
 ## Examples
 
 | Example | What it does |
@@ -89,11 +91,51 @@ What is different on Android:
 late frames, the slowest frame, JS time a frame, and GPU time from submit to done. The same numbers are logged once
 every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can be measured from a terminal.
 
-### NitroUI
+## NitroUI
 
-The same 16 examples also run on [NitroUI](https://github.com/margelo/nitro-ui), a React renderer that is not React
-Native: see [`nitro-ui/`](nitro-ui). Its GPU and simulation code is copied from `src/examples`; WebGPU and Skia come
-from react-native-webgpu's and react-native-skia's C++ cores.
+The same 16 examples also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
+with NitroUI's own renderer instead of React Native, with JavaScript on the UI thread. The GPU and simulation code is
+copied unchanged from `src/examples`; the screens around it (views, gestures, the frame loop) are written for NitroUI.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/bubble-machine.gif" width="180" alt="Bubble Machine"><br><a href="nitro-ui/src/examples/bubble-machine"><b>Bubble Machine</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/particle-morph.gif" width="180" alt="Particle Morph"><br><a href="nitro-ui/src/examples/particle-morph"><b>Particle Morph</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/flake-tree.gif" width="180" alt="Flake Tree"><br><a href="nitro-ui/src/examples/flake-tree"><b>Flake Tree</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/ink-brush.gif" width="180" alt="Ink Brush"><br><a href="nitro-ui/src/examples/ink-brush"><b>Ink Brush</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/fog-glass.gif" width="180" alt="Fog Glass"><br><a href="nitro-ui/src/examples/fog-glass"><b>Fog Glass</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/crumple.gif" width="180" alt="Crumple"><br><a href="nitro-ui/src/examples/crumple"><b>Crumple</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/brass-player.gif" width="180" alt="Brass Player"><br><a href="nitro-ui/src/examples/brass-player"><b>Brass Player</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/soap-film.gif" width="180" alt="Soap Film"><br><a href="nitro-ui/src/examples/soap-film"><b>Soap Film</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-press.gif" width="180" alt="Jelly Press"><br><a href="nitro-ui/src/examples/jelly-press"><b>Jelly Press</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/honey-pull.gif" width="180" alt="Honey Pull"><br><a href="nitro-ui/src/examples/honey-pull"><b>Honey Pull</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-pad.gif" width="180" alt="Jelly Pad"><br><a href="nitro-ui/src/examples/jelly-pad"><b>Jelly Pad</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="nitro-ui/src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="nitro-ui/src/examples/wall-climber"><b>Wall Climber</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/groove.gif" width="180" alt="Groove"><br><a href="nitro-ui/src/examples/groove"><b>Groove</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/lights-on.gif" width="180" alt="Lights On"><br><a href="nitro-ui/src/examples/lights-on"><b>Lights On</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="nitro-ui/src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
+  </tr>
+</table>
+
+<sub>Recorded on the iOS simulator (iPhone 17 Pro, iOS 27.2), Release build.</sub>
+
+- **Tested:** all 16 run on the Android emulator (Android 16, arm64) and the iOS 27.2 simulator, both Release builds.
+  On the emulator each holds a median of about 60 fps with 3 to 6 ms of JS work a frame (Lights On: 58 fps); iOS
+  frame rates were not measured. No physical device has been tried.
+- **WebGPU and Skia:** react-native-webgpu's and react-native-skia's C++ cores, installed into NitroUI as app modules
+  ([`nitro-ui/Modules`](nitro-ui/Modules)), so TypeGPU runs unchanged. The same module adds what NitroUI does not have
+  yet: touch positions, haptics, the accelerometer, audio.
+- **Different from the React Native app:** Flake Tree zooms with a double tap (no pinch); Tree Refresh scrolls its
+  inbox itself (no scroll offset); Groove has no letter spacing or tabular digits; Soap Film has no text shadow.
+- **Run:** `npm install` here, then `bun install` in `nitro-ui/`, which copies the assets, Dawn and Skia in from this
+  app. Needs Xcode 27 and about 16 GB for the builds. See [`nitro-ui/README.md`](nitro-ui/README.md).
 
 ## How an example is put together
 

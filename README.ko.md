@@ -35,6 +35,8 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 
 <sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5)에서 녹화했습니다.</sub>
 
+같은 16개 예제를 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
+
 ## 예제
 
 | 예제 | 설명 |
@@ -90,11 +92,51 @@ Android에서 달라지는 점:
 가장 느린 프레임, 프레임당 JS 시간, 제출부터 완료까지의 GPU 시간입니다. 같은 값이 0.5초마다 `FRAME` 로그로도
 남아(`adb logcat | grep FRAME`) 실기기를 터미널에서 측정할 수 있습니다.
 
-### NitroUI
+## NitroUI
 
-같은 16개 예제를 React Native가 아닌 React 렌더러인 [NitroUI](https://github.com/margelo/nitro-ui)에서도 실행합니다.
-[`nitro-ui/`](nitro-ui)를 보세요. GPU·시뮬레이션 코드는 `src/examples`에서 복사했고, WebGPU와 Skia는
-react-native-webgpu와 react-native-skia의 C++ 코어를 씁니다.
+같은 16개 예제를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
+NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScript를 UI 스레드에서 실행합니다. GPU·시뮬레이션 코드는
+`src/examples`에서 그대로 복사했고, 그 둘레의 화면(뷰, 제스처, 프레임 루프)은 NitroUI에 맞게 새로 썼습니다.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/bubble-machine.gif" width="180" alt="Bubble Machine"><br><a href="nitro-ui/src/examples/bubble-machine"><b>Bubble Machine</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/particle-morph.gif" width="180" alt="Particle Morph"><br><a href="nitro-ui/src/examples/particle-morph"><b>Particle Morph</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/flake-tree.gif" width="180" alt="Flake Tree"><br><a href="nitro-ui/src/examples/flake-tree"><b>Flake Tree</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/ink-brush.gif" width="180" alt="Ink Brush"><br><a href="nitro-ui/src/examples/ink-brush"><b>Ink Brush</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/fog-glass.gif" width="180" alt="Fog Glass"><br><a href="nitro-ui/src/examples/fog-glass"><b>Fog Glass</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/crumple.gif" width="180" alt="Crumple"><br><a href="nitro-ui/src/examples/crumple"><b>Crumple</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/brass-player.gif" width="180" alt="Brass Player"><br><a href="nitro-ui/src/examples/brass-player"><b>Brass Player</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/soap-film.gif" width="180" alt="Soap Film"><br><a href="nitro-ui/src/examples/soap-film"><b>Soap Film</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-press.gif" width="180" alt="Jelly Press"><br><a href="nitro-ui/src/examples/jelly-press"><b>Jelly Press</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/honey-pull.gif" width="180" alt="Honey Pull"><br><a href="nitro-ui/src/examples/honey-pull"><b>Honey Pull</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-pad.gif" width="180" alt="Jelly Pad"><br><a href="nitro-ui/src/examples/jelly-pad"><b>Jelly Pad</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/jelly-keys.gif" width="180" alt="Jelly Keys"><br><a href="nitro-ui/src/examples/jelly-keys"><b>Jelly Keys</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/nitro-ui/wall-climber.gif" width="180" alt="Wall Climber"><br><a href="nitro-ui/src/examples/wall-climber"><b>Wall Climber</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/groove.gif" width="180" alt="Groove"><br><a href="nitro-ui/src/examples/groove"><b>Groove</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/lights-on.gif" width="180" alt="Lights On"><br><a href="nitro-ui/src/examples/lights-on"><b>Lights On</b></a></td>
+    <td align="center"><img src="docs/media/nitro-ui/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="nitro-ui/src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
+  </tr>
+</table>
+
+<sub>iOS 시뮬레이터(iPhone 17 Pro, iOS 27.2)의 Release 빌드에서 녹화했습니다.</sub>
+
+- **시험 결과:** Android 에뮬레이터(Android 16, arm64)와 iOS 27.2 시뮬레이터의 Release 빌드에서 16개 모두 실행됩니다.
+  에뮬레이터에서는 모두 중앙값 약 60fps, 프레임당 JS 3~6ms입니다(Lights On은 58fps). iOS 프레임 수치는 재지 않았고,
+  실기기에서는 아직 실행하지 않았습니다.
+- **WebGPU와 Skia:** react-native-webgpu와 react-native-skia의 C++ 코어를 NitroUI 앱 모듈로 올려
+  ([`nitro-ui/Modules`](nitro-ui/Modules)) TypeGPU 코드가 그대로 돌아갑니다. NitroUI에 아직 없는 터치 위치, 햅틱,
+  가속도계, 오디오도 같은 모듈에서 채웁니다.
+- **React Native 앱과 다른 점:** Flake Tree는 핀치 대신 더블탭으로 확대하고, Tree Refresh는 스크롤 위치를 읽을 수 없어
+  스크롤을 직접 구현했습니다. Groove는 자간과 고정폭 숫자가 없고, Soap Film은 글자 그림자가 없습니다.
+- **실행:** 여기서 `npm install` 후 `nitro-ui/`에서 `bun install`을 실행하면 에셋, Dawn, Skia를 이 앱에서 복사해 옵니다.
+  Xcode 27과 빌드용 약 16GB가 필요합니다. 자세한 내용은 [`nitro-ui/README.ko.md`](nitro-ui/README.ko.md)를 보세요.
 
 ## 예제 구조
 
