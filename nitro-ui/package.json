@@ -1,0 +1,32 @@
+{
+  "dependencies": {
+    "app-webgpu": "workspace:*",
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-core": "0.3.0",
+    "nitro-ui-glass": "0.3.0",
+    "nitro-ui-navigation": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0",
+    "typegpu": "0.12.9",
+    "app-skia": "workspace:*"
+  },
+  "workspaces": [
+    "Modules/*"
+  ],
+  "name": "motionnitro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "./scripts/sync-shared.sh && ./scripts/apply-upstream.sh && nitro-ui prepare",
+    "start": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "android": "nitro-ui android",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "7.0.2",
+    "unplugin-typegpu": "0.12.7"
+  }
+}

@@ -1,0 +1,50 @@
+// The examples, in the list's order (as src/examples/index.ts in the React Native app). Each takes the screen size.
+import type { ComponentType } from 'react'
+import BrassPlayer from './brass-player'
+import BubbleMachine from './bubble-machine'
+import Crumple from './crumple'
+import FlakeTree from './flake-tree'
+import FogGlass from './fog-glass'
+import Groove from './groove'
+import HoneyPull from './honey-pull'
+import InkBrush from './ink-brush'
+import JellyKeys from './jelly-keys'
+import JellyPad from './jelly-pad'
+import JellyPress from './jelly-press'
+import LightsOn from './lights-on'
+import ParticleMorph from './particle-morph'
+import SoapFilm from './soap-film'
+import TreeRefresh from './tree-refresh'
+import WallClimber from './wall-climber'
+
+export interface ExampleProps {
+  /** the screen, in points */
+  width: number
+  height: number
+}
+
+export interface Example {
+  id: string
+  title: string
+  blurb: string
+  Component: ComponentType<ExampleProps>
+}
+
+export const EXAMPLES: Example[] = [
+  { id: 'bubble-machine', title: 'Bubble Machine', blurb: 'Press the button: the machine blows soap bubbles that drift up. Touch one to burst it.', Component: BubbleMachine },
+  { id: 'particle-morph', title: 'Particle Morph', blurb: 'A painting breaks into 230,400 particles that gather into the Eiffel Tower, Pisa or Big Ben.', Component: ParticleMorph },
+  { id: 'flake-tree', title: 'Flake Tree', blurb: 'From above, falling snow draws a snowflake. Then the view swings down: it is a Christmas tree of toy bricks. Double-tap to look closer, tap to shake the snow off.', Component: FlakeTree },
+  { id: 'ink-brush', title: 'Ink Brush', blurb: 'A brush paints in ink on wet paper: an ensō, bamboo, an orchid, a landscape. Paint with your finger too.', Component: InkBrush },
+  { id: 'fog-glass', title: 'Fog Glass', blurb: 'A fogged-up bus window on a rainy night. Drag to squeegee it clear, shake off the water.', Component: FogGlass },
+  { id: 'crumple', title: 'Crumple', blurb: 'Hold a row and it crumples into a paper ball. Flick it into the bin to delete.', Component: Crumple },
+  { id: 'groove', title: 'Groove', blurb: 'Tap a track: the list bends, closes into rings and becomes the record. Turn it by hand, tap a band, pull in the next playlist.', Component: Groove },
+  { id: 'brass-player', title: 'Brass Player', blurb: 'A music player built as a music box. Press Play, turn the cylinder by hand, tilt the phone.', Component: BrassPlayer },
+  { id: 'soap-film', title: 'Soap Film', blurb: 'An undo toast that is a soap film: it drains as time runs out and bursts. Tilt or stir it.', Component: SoapFilm },
+  { id: 'jelly-press', title: 'Jelly Press', blurb: 'A Send button made of jelly: quick taps bounce off, a slow press sinks through and sends.', Component: JellyPress },
+  { id: 'honey-pull', title: 'Honey Pull', blurb: 'Pull to refresh with a honey bridge that stretches, snaps and drips.', Component: HoneyPull },
+  { id: 'jelly-pad', title: 'Jelly Pad', blurb: 'A number pad whose digits fly out as jelly and stick together into one amount.', Component: JellyPad },
+  { id: 'jelly-keys', title: 'Jelly Keys', blurb: 'A keyboard whose letters fly out as jelly, join into the word and set when you hit space.', Component: JellyKeys },
+  { id: 'wall-climber', title: 'Wall Climber', blurb: 'Throw a sticky jelly man at the wall, then peel him off like a sticker.', Component: WallClimber },
+  { id: 'lights-on', title: 'Lights On', blurb: 'Pull the brass cord to light up a Christmas tree and its room. Pull again to switch it off.', Component: LightsOn },
+  { id: 'tree-refresh', title: 'Tree Refresh', blurb: 'Pull down the inbox to light the Christmas tree. It turns while new mail arrives.', Component: TreeRefresh },
+]

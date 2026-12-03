@@ -89,6 +89,12 @@ What is different on Android:
 late frames, the slowest frame, JS time a frame, and GPU time from submit to done. The same numbers are logged once
 every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can be measured from a terminal.
 
+### NitroUI
+
+The same 16 examples also run on [NitroUI](https://github.com/margelo/nitro-ui), a React renderer that is not React
+Native: see [`nitro-ui/`](nitro-ui). Its GPU and simulation code is copied from `src/examples`; WebGPU and Skia come
+from react-native-webgpu's and react-native-skia's C++ cores.
+
 ## How an example is put together
 
 Each `index.tsx` sets up a full-screen WebGPU canvas, gets a device, and passes it to TypeGPU

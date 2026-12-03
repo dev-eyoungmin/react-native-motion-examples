@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "skia"
+  ],
+  "apple": {
+    "moduleName": "Skia"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "skia"
+    ],
+    "cxxLibName": "Skia"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

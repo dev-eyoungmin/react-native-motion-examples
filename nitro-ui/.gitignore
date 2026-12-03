@@ -1,0 +1,14 @@
+node_modules/
+.nitro/
+.DS_Store
+*.tsbuildinfo
+**/xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/
+
+# copied in by scripts/sync-shared.sh from the React Native app (../src/examples, ../node_modules)
+src/examples/*/assets/
+Modules/*/third_party/

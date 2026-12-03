@@ -90,6 +90,12 @@ Android에서 달라지는 점:
 가장 느린 프레임, 프레임당 JS 시간, 제출부터 완료까지의 GPU 시간입니다. 같은 값이 0.5초마다 `FRAME` 로그로도
 남아(`adb logcat | grep FRAME`) 실기기를 터미널에서 측정할 수 있습니다.
 
+### NitroUI
+
+같은 16개 예제를 React Native가 아닌 React 렌더러인 [NitroUI](https://github.com/margelo/nitro-ui)에서도 실행합니다.
+[`nitro-ui/`](nitro-ui)를 보세요. GPU·시뮬레이션 코드는 `src/examples`에서 복사했고, WebGPU와 Skia는
+react-native-webgpu와 react-native-skia의 C++ 코어를 씁니다.
+
 ## 예제 구조
 
 각 `index.tsx`는 전체 화면 WebGPU 캔버스를 설정하고, 디바이스를 요청해 TypeGPU(`tgpu.initFromDevice`)에

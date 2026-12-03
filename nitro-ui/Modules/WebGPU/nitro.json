@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "webgpu"
+  ],
+  "apple": {
+    "moduleName": "WebGPU"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "webgpu"
+    ],
+    "cxxLibName": "WebGPU"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

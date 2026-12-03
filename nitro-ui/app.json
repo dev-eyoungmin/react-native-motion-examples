@@ -1,0 +1,13 @@
+{
+  "name": "MotionNitro",
+  "modules": [
+    "Modules/*",
+    "node_modules/nitro-ui-glass"
+  ],
+  "bundler": {
+    "plugins": [
+      "./bundler/bin.ts",
+      "./bundler/typegpu.ts"
+    ]
+  }
+}
