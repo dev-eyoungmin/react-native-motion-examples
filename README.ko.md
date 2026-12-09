@@ -31,11 +31,14 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
     <td align="center"><img src="docs/media/lights-on.gif" width="180" alt="Lights On"><br><a href="src/examples/lights-on"><b>Lights On</b></a></td>
     <td align="center"><img src="docs/media/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/media/dandelion.gif" width="180" alt="Dandelion"><br><a href="src/examples/dandelion"><b>Dandelion</b></a></td>
+  </tr>
 </table>
 
-<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5)에서 녹화했습니다.</sub>
+<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5, Dandelion은 iPhone 18 Pro와 iOS 27.2)에서 녹화했습니다.</sub>
 
-같은 16개 예제를 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
+처음 16개 예제는 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
 
 ## 예제
 
@@ -57,6 +60,7 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Wall Climber](src/examples/wall-climber) | 끈적한 젤리 인형을 벽에 던지고, 스티커처럼 떼어냅니다 |
 | [Lights On](src/examples/lights-on) | 놋쇠 손잡이를 당기면 트리와 가랜드, 별, 방이 차례로 밝혀집니다. 다시 당기면 꺼집니다 |
 | [Tree Refresh](src/examples/tree-refresh) | 받은편지함을 당기면 전나무가 드러나 아래부터 켜지고, 새 메일을 기다리는 동안 천천히 회전합니다 |
+| [Dandelion](src/examples/dandelion) | 낮은 해를 등진 민들레 홀씨를 1/25 속도로 봅니다. 끌어서 불면 바람 아래쪽부터 하나씩 떨어집니다. 안개가 끼면 갓털이 접혀 덜 날고 더 빨리 떨어집니다 |
 
 ## 실행
 
@@ -74,7 +78,7 @@ Metro 없이 iOS 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`. Andr
 
 ### Android
 
-16개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
+17개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
 시험했고, 모든 예제가 중앙값 60fps, 프레임당 JS 작업 2~5ms를 유지했습니다. 다만 에뮬레이터는 Mac의 GPU로
 그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다.
 
@@ -94,7 +98,7 @@ Android에서 달라지는 점:
 
 ## NitroUI
 
-같은 16개 예제를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
+처음 16개 예제(Dandelion 제외)를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
 NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScript를 UI 스레드에서 실행합니다. GPU·시뮬레이션 코드는
 `src/examples`에서 그대로 복사했고, 그 둘레의 화면(뷰, 제스처, 프레임 루프)은 NitroUI에 맞게 새로 썼습니다.
 

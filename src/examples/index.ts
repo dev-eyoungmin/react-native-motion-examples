@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import BrassPlayer from './brass-player';
 import BubbleMachine from './bubble-machine';
 import Crumple from './crumple';
+import Dandelion from './dandelion';
 import FlakeTree from './flake-tree';
 import FogGlass from './fog-glass';
 import Groove from './groove';
@@ -43,4 +44,5 @@ export const EXAMPLES: Example[] = [
   { id: 'wall-climber', title: 'Wall Climber', blurb: 'Throw a sticky jelly man at the wall, then peel him off like a sticker.', Screen: WallClimber },
   { id: 'lights-on', title: 'Lights On', blurb: 'Pull the brass cord to light up a Christmas tree and its room. Pull again to switch it off.', dark: true, Screen: LightsOn },
   { id: 'tree-refresh', title: 'Tree Refresh', blurb: 'Pull down the inbox to light the Christmas tree. It turns while new mail arrives.', dark: true, Screen: TreeRefresh },
+  { id: 'dandelion', title: 'Dandelion', blurb: 'A dandelion clock against the low sun, at 1/25 speed. Drag to blow: the seeds let go one by one, downwind first. Fog folds the parachutes.', dark: true, Screen: Dandelion },
 ];

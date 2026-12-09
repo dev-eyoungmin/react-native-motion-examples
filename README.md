@@ -31,11 +31,14 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
     <td align="center"><img src="docs/media/lights-on.gif" width="180" alt="Lights On"><br><a href="src/examples/lights-on"><b>Lights On</b></a></td>
     <td align="center"><img src="docs/media/tree-refresh.gif" width="180" alt="Tree Refresh"><br><a href="src/examples/tree-refresh"><b>Tree Refresh</b></a></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/media/dandelion.gif" width="180" alt="Dandelion"><br><a href="src/examples/dandelion"><b>Dandelion</b></a></td>
+  </tr>
 </table>
 
-<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5).</sub>
+<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5; Dandelion on iPhone 18 Pro, iOS 27.2).</sub>
 
-The same 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
+The first 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
 
 ## Examples
 
@@ -57,6 +60,7 @@ The same 16 examples also run on NitroUI, a React renderer that is not React Nat
 | [Wall Climber](src/examples/wall-climber) | Throw a sticky jelly man at the wall, then peel him off like a sticker |
 | [Lights On](src/examples/lights-on) | Pull a brass cord to light a Christmas tree, then watch the garland, star and room light up. Pull again to switch it off |
 | [Tree Refresh](src/examples/tree-refresh) | Pull down the inbox to reveal a fir that lights up from the bottom and turns while new mail arrives |
+| [Dandelion](src/examples/dandelion) | A dandelion clock against the low sun, at 1/25 speed: drag to blow and the seeds let go one by one, downwind first; fog folds their parachutes, so fewer fly and they fall faster |
 
 ## Run
 
@@ -73,7 +77,7 @@ A Release build for the iOS simulator, without Metro: `scripts/build-sim.sh`. On
 
 ### Android
 
-All 16 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
+All 17 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
 Release build, where every one holds a median of 60 fps with 2 to 5 ms of JS work a frame. The emulator draws with
 the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured.
 
@@ -93,7 +97,7 @@ every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can b
 
 ## NitroUI
 
-The same 16 examples also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
+The first 16 examples (all but Dandelion) also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
 with NitroUI's own renderer instead of React Native, with JavaScript on the UI thread. The GPU and simulation code is
 copied unchanged from `src/examples`; the screens around it (views, gestures, the frame loop) are written for NitroUI.
 
