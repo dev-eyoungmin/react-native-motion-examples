@@ -33,10 +33,12 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
   </tr>
   <tr>
     <td align="center"><img src="docs/media/dandelion.gif" width="180" alt="Dandelion"><br><a href="src/examples/dandelion"><b>Dandelion</b></a></td>
+    <td align="center"><img src="docs/media/parcel-replay.gif" width="180" alt="Parcel Replay"><br><a href="src/examples/parcel-replay"><b>Parcel Replay</b></a></td>
+    <td align="center"><img src="docs/media/key-points.gif" width="180" alt="Key Points"><br><a href="src/examples/key-points"><b>Key Points</b></a></td>
   </tr>
 </table>
 
-<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5, Dandelion은 iPhone 18 Pro와 iOS 27.2)에서 녹화했습니다.</sub>
+<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5, Dandelion, Parcel Replay, Key Points는 iPhone 18 Pro와 iOS 27.2)에서 녹화했습니다.</sub>
 
 처음 16개 예제는 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
 
@@ -61,6 +63,8 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Lights On](src/examples/lights-on) | 놋쇠 손잡이를 당기면 트리와 가랜드, 별, 방이 차례로 밝혀집니다. 다시 당기면 꺼집니다 |
 | [Tree Refresh](src/examples/tree-refresh) | 받은편지함을 당기면 전나무가 드러나 아래부터 켜지고, 새 메일을 기다리는 동안 천천히 회전합니다 |
 | [Dandelion](src/examples/dandelion) | 낮은 해를 등진 민들레 홀씨를 1/25 속도로 봅니다. 끌어서 불면 바람 아래쪽부터 하나씩 떨어집니다. 안개가 끼면 갓털이 접혀 덜 날고 더 빨리 떨어집니다 |
+| [Parcel Replay](src/examples/parcel-replay) | 가게의 배송 조회 화면입니다. Replay trip을 누르면 소포가 리노에서 샌프란시스코까지 간 길을 지도 위에서 한 속도의 시계로 다시 달립니다. 기다린 곳에서는 점이 멈추고 허브 옆에 기다린 시간이 올라갑니다 |
+| [Key Points](src/examples/key-points) | 핵심 요약이 기사 본문의 말 그대로인 뉴스 기사입니다. 형광펜이 세 구절을 칠하고 그 구절이 떠올라 요약이 됩니다. 줄을 누르면 본문의 제자리로 날아갑니다 |
 
 ## 실행
 
@@ -78,8 +82,10 @@ Metro 없이 iOS 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`. Andr
 
 ### Android
 
-17개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
-시험했고, 모든 예제가 중앙값 60fps, 프레임당 JS 작업 2~5ms를 유지했습니다. 다만 에뮬레이터는 Mac의 GPU로
+19개 예제 모두 Android에서 실행됩니다. Android 에뮬레이터(Android 16, arm64, 1080 × 2400)의 Release 빌드에서
+시험했고, 모든 예제가 중앙값 60fps를 유지했습니다. GPU 예제는 프레임당 JS 작업이 2~5ms이고, Parcel Replay와
+Key Points는 UI 스레드에서 움직여 JS 작업이 거의 없습니다. 이 둘은 움직이는 동안 다른 예제보다 프레임을 조금 더
+놓칩니다(가장 느린 프레임 40~90ms). 다만 에뮬레이터는 Mac의 GPU로
 그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다.
 
 Android에서 달라지는 점:
@@ -91,6 +97,8 @@ Android에서 달라지는 점:
 - **뒤로 가기:** 뒤로 가기 버튼을 누르면 목록으로 돌아갑니다.
 - **맨 위 너머로 당기기:** Tree Refresh는 받은편지함을 맨 위 너머로 당기는데, Android 목록은 그렇게 당겨지지 않습니다.
   그래서 Android에서는 트리가 들어갈 빈 띠를 목록 위에 두고 그만큼 내려간 상태로 시작해, 당기면 그 띠가 드러납니다.
+- **글꼴:** Parcel Replay와 Key Points는 iPhone 글꼴(Charter, Optima, 시스템 글꼴)을 씁니다. Android에서는 기본 serif와
+  sans-serif로 그리므로 기사 줄바꿈 위치가 달라집니다.
 
 **Frames:** 목록 위쪽의 스위치를 켜면 모든 예제 위에 측정값이 표시됩니다. 초당 프레임(JS, UI 스레드), 늦은 프레임,
 가장 느린 프레임, 프레임당 JS 시간, 제출부터 완료까지의 GPU 시간입니다. 같은 값이 0.5초마다 `FRAME` 로그로도
@@ -98,7 +106,7 @@ Android에서 달라지는 점:
 
 ## NitroUI
 
-처음 16개 예제(Dandelion 제외)를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
+처음 16개 예제(Dandelion, Parcel Replay, Key Points 제외)를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
 NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScript를 UI 스레드에서 실행합니다. GPU·시뮬레이션 코드는
 `src/examples`에서 그대로 복사했고, 그 둘레의 화면(뷰, 제스처, 프레임 루프)은 NitroUI에 맞게 새로 썼습니다.
 
@@ -148,6 +156,10 @@ NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScrip
 넘깁니다. JavaScript는 프레임 루프를 실행하고 GPU에 작업을 제출합니다. 화면을 나가면 루프를 멈추고
 디바이스를 해제합니다.
 
+[Parcel Replay](src/examples/parcel-replay)와 [Key Points](src/examples/key-points)에는 GPU 코드가 따로 없습니다.
+Skia로 그리고, 움직임의 모든 프레임을 Reanimated 공유 값 몇 개로 UI 스레드에서 계산하므로 움직이는 동안 React 렌더가
+일어나지 않습니다.
+
 - 일부 예제는 JS 스레드에서 시뮬레이션 상태를 갱신하고 GPU 셰이더로 그립니다.
 - [Particle Morph](src/examples/particle-morph)는 입자별 시뮬레이션을 GPU에서 실행합니다.
   [컴퓨트 패스](src/examples/particle-morph/gpu.ts)가 230,400개 입자의 위치와 속도를 갱신하고,
@@ -169,4 +181,6 @@ GPU 컴퓨트 패스와 렌더 패스의 실행 시간을 각각 측정합니다
 코드: MIT. 텍스처에 들어간 글자는 Inter와 Fredoka 폰트를 사용했으며 둘 다 SIL Open Font License입니다
 ([`licenses/`](licenses)). 사운드와 텍스처는 저자가 직접 생성했습니다. Particle Morph의 명화는 퍼블릭 도메인입니다
 (요하네스 페르메이르 〈진주 귀걸이를 한 소녀〉, 빈센트 반 고흐 〈별이 빛나는 밤〉, Wikimedia Commons). Fog Glass의 거리 사진은
-Steven Pisano의 작품이며 CC BY 2.0입니다 ([`SOURCES.md`](src/examples/fog-glass/assets/photo/SOURCES.md)).
+Steven Pisano의 작품이며 CC BY 2.0입니다 ([`SOURCES.md`](src/examples/fog-glass/assets/photo/SOURCES.md)). Parcel Replay의
+지도는 Natural Earth(퍼블릭 도메인, [`scripts/parcel-map`](scripts/parcel-map) 참고)로 만들었습니다. Key Points의 신문
+이름은 Manufacturing Consent 폰트(SIL Open Font License)로 썼습니다. 가게, 신문, 기자, 기사는 모두 지어낸 것입니다.

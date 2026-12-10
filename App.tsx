@@ -60,10 +60,12 @@ function Host({ example, onBack }: { example: Example; onBack: () => void }) {
   const { Screen } = example;
   return (
     <View style={{ flex: 1 }}>
-      <Screen />
-      <Pressable onPress={onBack} hitSlop={12} style={[styles.back, { top: Math.max(ins.top, 12) }]}>
-        <Text style={[styles.backText, example.dark && styles.backLight]}>‹ Back</Text>
-      </Pressable>
+      <Screen onBack={onBack} />
+      {!example.ownBack && (
+        <Pressable onPress={onBack} hitSlop={12} style={[styles.back, { top: Math.max(ins.top, 12) }]}>
+          <Text style={[styles.backText, example.dark && styles.backLight]}>‹ Back</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

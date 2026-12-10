@@ -11,7 +11,9 @@ import InkBrush from './ink-brush';
 import JellyKeys from './jelly-keys';
 import JellyPad from './jelly-pad';
 import JellyPress from './jelly-press';
+import KeyPoints from './key-points';
 import LightsOn from './lights-on';
+import ParcelReplay from './parcel-replay';
 import ParticleMorph from './particle-morph';
 import SoapFilm from './soap-film';
 import TreeRefresh from './tree-refresh';
@@ -24,7 +26,9 @@ export type Example = {
   blurb: string;
   /** the example is dark: the back control is drawn light */
   dark?: boolean;
-  Screen: ComponentType;
+  /** the screen has a back button of its own, so the list's is not drawn over it */
+  ownBack?: boolean;
+  Screen: ComponentType<{ onBack: () => void }>;
 };
 
 export const EXAMPLES: Example[] = [
@@ -45,4 +49,6 @@ export const EXAMPLES: Example[] = [
   { id: 'lights-on', title: 'Lights On', blurb: 'Pull the brass cord to light up a Christmas tree and its room. Pull again to switch it off.', dark: true, Screen: LightsOn },
   { id: 'tree-refresh', title: 'Tree Refresh', blurb: 'Pull down the inbox to light the Christmas tree. It turns while new mail arrives.', dark: true, Screen: TreeRefresh },
   { id: 'dandelion', title: 'Dandelion', blurb: 'A dandelion clock against the low sun, at 1/25 speed. Drag to blow: the seeds let go one by one, downwind first. Fog folds the parachutes.', dark: true, Screen: Dandelion },
+  { id: 'parcel-replay', title: 'Parcel Replay', blurb: 'A store’s tracking page. Tap Replay trip: the parcel runs its trip again on the map at one steady clock, and where it waited, it stands still while the hours count up.', ownBack: true, Screen: ParcelReplay },
+  { id: 'key-points', title: 'Key Points', blurb: 'A news story. Tap Key points: three phrases are highlighted and lift out of the story as its summary. Tap a line and it flies back to where it was said.', ownBack: true, Screen: KeyPoints },
 ];
