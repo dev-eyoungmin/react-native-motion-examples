@@ -48,6 +48,8 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 
 처음 16개 예제는 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
 
+이 중 13개 예제는 React Native 애니메이션 블록 모음인 [Native Bloom](https://nativebloom.dev/catalog/authors/lee-young-min)에도 올라 있습니다.
+
 ## 예제
 
 | 예제 | 설명 |

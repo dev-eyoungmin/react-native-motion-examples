@@ -48,6 +48,8 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
 
 The first 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
 
+13 of the examples are also in [Native Bloom](https://nativebloom.dev/catalog/authors/lee-young-min), a catalog of React Native animation blocks.
+
 ## Examples
 
 | Example | What it does |
