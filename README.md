@@ -35,10 +35,16 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
     <td align="center"><img src="docs/media/dandelion.gif" width="180" alt="Dandelion"><br><a href="src/examples/dandelion"><b>Dandelion</b></a></td>
     <td align="center"><img src="docs/media/parcel-replay.gif" width="180" alt="Parcel Replay"><br><a href="src/examples/parcel-replay"><b>Parcel Replay</b></a></td>
     <td align="center"><img src="docs/media/key-points.gif" width="180" alt="Key Points"><br><a href="src/examples/key-points"><b>Key Points</b></a></td>
+    <td align="center"><img src="docs/media/calendar-lasso.gif" width="180" alt="Calendar Lasso"><br><a href="src/examples/calendar-ink"><b>Calendar Lasso</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/calendar-holds.gif" width="180" alt="Calendar Holds"><br><a href="src/examples/calendar-ink"><b>Calendar Holds</b></a></td>
+    <td align="center"><img src="docs/media/calendar-brush.gif" width="180" alt="Calendar Brush"><br><a href="src/examples/calendar-ink"><b>Calendar Brush</b></a></td>
+    <td align="center"><img src="docs/media/calendar-lens.gif" width="180" alt="Calendar Lens"><br><a href="src/examples/calendar-ink"><b>Calendar Lens</b></a></td>
   </tr>
 </table>
 
-<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5; Dandelion, Parcel Replay and Key Points on iPhone 18 Pro, iOS 27.2).</sub>
+<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5; Dandelion, Parcel Replay, Key Points and the Calendar screens on iPhone 18 Pro, iOS 27.2).</sub>
 
 The first 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
 
@@ -65,6 +71,10 @@ The first 16 examples also run on NitroUI, a React renderer that is not React Na
 | [Dandelion](src/examples/dandelion) | A dandelion clock against the low sun, at 1/25 speed: drag to blow and the seeds let go one by one, downwind first; fog folds their parachutes, so fewer fly and they fall faster |
 | [Parcel Replay](src/examples/parcel-replay) | A store's tracking page: Replay trip runs the parcel's trip again on the map, Reno to San Francisco, at one steady clock; where it waited, the dot stands still and the hours count up beside the hub |
 | [Key Points](src/examples/key-points) | A news story whose key points are its own words: a highlighter marks three phrases and they lift out into the summary; tap a line and it flies back to where it was said |
+| [Calendar Lasso](src/examples/calendar-ink) | A week calendar: draw a rough loop over the days you mean and the ink shrinks into the free times inside it (whole quarter hours, minus the events there), ready to share |
+| [Calendar Holds](src/examples/calendar-ink) | The times offered to someone sit on the week as wet ink; when their pick comes in and you tap Book, it sets into a meeting and the other holds dry from their edges |
+| [Calendar Brush](src/examples/calendar-ink) | Pick a routine (Run, Read, Deep work) and brush it across the week: the stroke slides off the events in its way and settles into a block on every free day, repeating weekly |
+| [Calendar Lens](src/examples/calendar-ink) | Drag an event and hold still: the time under your finger stretches threefold, with 5-minute marks, and the drag snaps to 5 minutes; move fast and the lens closes |
 
 ## Run
 
@@ -81,11 +91,11 @@ A Release build for the iOS simulator, without Metro: `scripts/build-sim.sh`. On
 
 ### Android
 
-All 19 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
+The first 19 examples run on Android. They were tested on the Android emulator (Android 16, arm64, 1080 × 2400) in a
 Release build, where every one holds a median of 60 fps: the GPU examples with 2 to 5 ms of JS work a frame, Parcel
 Replay and Key Points with almost none, since they move on the UI thread. Those two drop a few frames as they move
 (the slowest 40 to 90 ms), more than the others. The emulator draws with
-the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured.
+the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured. The four Calendar screens have not been run on Android yet.
 
 What is different on Android:
 
@@ -105,7 +115,7 @@ every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can b
 
 ## NitroUI
 
-The first 16 examples (not Dandelion, Parcel Replay or Key Points) also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
+The first 16 examples (not Dandelion, Parcel Replay, Key Points or the Calendar screens) also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
 with NitroUI's own renderer instead of React Native, with JavaScript on the UI thread. The GPU and simulation code is
 copied unchanged from `src/examples`; the screens around it (views, gestures, the frame loop) are written for NitroUI.
 
@@ -157,7 +167,9 @@ screen stops the loop and destroys the device.
 
 [Parcel Replay](src/examples/parcel-replay) and [Key Points](src/examples/key-points) have no GPU code of their own.
 They are drawn with Skia, and every frame of their motion is worked out on the UI thread from a few Reanimated shared
-values, so no React render happens while they move.
+values, so no React render happens while they move. The four [Calendar](src/examples/calendar-ink) screens work the
+same way; their ink is three Skia runtime shaders, each a distance field, so a loop can turn into the free times inside
+it, a hold can dry from its edges and a brush stroke can settle into the days' blocks.
 
 - Some examples update simulation state on the JS thread and use shaders to draw it on the GPU.
 - [Particle Morph](src/examples/particle-morph) runs the per-particle simulation on the GPU. Its
@@ -184,4 +196,4 @@ public domain (Johannes Vermeer, *Girl with a Pearl Earring*; Vincent van Gogh, 
 Commons). The street photo in Fog Glass is by Steven Pisano, CC BY 2.0
 ([`SOURCES.md`](src/examples/fog-glass/assets/photo/SOURCES.md)). The map in Parcel Replay is made from Natural Earth
 (public domain; see [`scripts/parcel-map`](scripts/parcel-map)). The paper's name in Key Points is set in
-Manufacturing Consent, under the SIL Open Font License. The store, the paper, its reporter and the story are made up.
+Manufacturing Consent, under the SIL Open Font License. The store, the paper, its reporter and the story are made up, and so are the people and events in the Calendar screens.

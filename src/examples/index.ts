@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import BrassPlayer from './brass-player';
 import BubbleMachine from './bubble-machine';
+import { CalendarBrush, CalendarHolds, CalendarLasso, CalendarLens } from './calendar-ink';
 import Crumple from './crumple';
 import Dandelion from './dandelion';
 import FlakeTree from './flake-tree';
@@ -51,4 +52,8 @@ export const EXAMPLES: Example[] = [
   { id: 'dandelion', title: 'Dandelion', blurb: 'A dandelion clock against the low sun, at 1/25 speed. Drag to blow: the seeds let go one by one, downwind first. Fog folds the parachutes.', dark: true, Screen: Dandelion },
   { id: 'parcel-replay', title: 'Parcel Replay', blurb: 'A store’s tracking page. Tap Replay trip: the parcel runs its trip again on the map at one steady clock, and where it waited, it stands still while the hours count up.', ownBack: true, Screen: ParcelReplay },
   { id: 'key-points', title: 'Key Points', blurb: 'A news story. Tap Key points: three phrases are highlighted and lift out of the story as its summary. Tap a line and it flies back to where it was said.', ownBack: true, Screen: KeyPoints },
+  { id: 'calendar-lasso', title: 'Calendar Lasso', blurb: 'A week calendar. Draw a rough loop over the days you mean: the ink shrinks into the free times inside it, ready to share.', ownBack: true, Screen: CalendarLasso },
+  { id: 'calendar-holds', title: 'Calendar Holds', blurb: 'The times offered to Mina sit on the week as wet ink. Her pick comes in: tap Book and it sets into a meeting while the other holds dry off.', ownBack: true, Screen: CalendarHolds },
+  { id: 'calendar-brush', title: 'Calendar Brush', blurb: 'Pick a routine at the bottom and brush it across the week: it slides off the events in its way and settles into a block on every free day.', ownBack: true, Screen: CalendarBrush },
+  { id: 'calendar-lens', title: 'Calendar Lens', blurb: 'Drag an event and hold still: the time under your finger stretches threefold, so you can drop it to the 5 minutes.', ownBack: true, Screen: CalendarLens },
 ];
