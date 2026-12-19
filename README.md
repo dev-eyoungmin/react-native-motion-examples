@@ -41,10 +41,11 @@ where they help. One Expo app; each example is a folder under [`src/examples/`](
     <td align="center"><img src="docs/media/calendar-holds.gif" width="180" alt="Calendar Holds"><br><a href="src/examples/calendar-ink"><b>Calendar Holds</b></a></td>
     <td align="center"><img src="docs/media/calendar-brush.gif" width="180" alt="Calendar Brush"><br><a href="src/examples/calendar-ink"><b>Calendar Brush</b></a></td>
     <td align="center"><img src="docs/media/calendar-lens.gif" width="180" alt="Calendar Lens"><br><a href="src/examples/calendar-ink"><b>Calendar Lens</b></a></td>
+    <td align="center"><img src="docs/media/dive-log.gif" width="180" alt="Dive Log"><br><a href="src/examples/dive-log"><b>Dive Log</b></a></td>
   </tr>
 </table>
 
-<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5; Dandelion, Parcel Replay, Key Points and the Calendar screens on iPhone 18 Pro, iOS 27.2).</sub>
+<sub>Recorded on the iOS simulator (iPhone 16 Pro; Groove on iPhone Duo; Lights On and Tree Refresh on iOS 18.5; Dandelion, Parcel Replay, Key Points and the Calendar screens on iPhone 18 Pro, iOS 27.2; Dive Log on iPhone 18 Pro, iOS 27.3).</sub>
 
 The first 16 examples also run on NitroUI, a React renderer that is not React Native: [NitroUI](#nitroui).
 
@@ -77,6 +78,7 @@ The first 16 examples also run on NitroUI, a React renderer that is not React Na
 | [Calendar Holds](src/examples/calendar-ink) | The times offered to someone sit on the week as wet ink; when their pick comes in and you tap Book, it sets into a meeting and the other holds dry from their edges |
 | [Calendar Brush](src/examples/calendar-ink) | Pick a routine (Run, Read, Deep work) and brush it across the week: the stroke slides off the events in its way and settles into a block on every free day, repeating weekly |
 | [Calendar Lens](src/examples/calendar-ink) | Drag an event and hold still: the time under your finger stretches threefold, with 5-minute marks, and the drag snaps to 5 minutes; move fast and the lens closes |
+| [Dive Log](src/examples/dive-log) | A dive's log page whose sea replays the dive: a pixel diver jumps off the boat, splashes in and swims the logged depth profile, bubbles growing as they rise; the time, depth and the gas chart's tank pressure follow along. Tap the sea to dive again |
 
 ## Run
 
@@ -97,7 +99,7 @@ The first 19 examples run on Android. They were tested on the Android emulator (
 Release build, where every one holds a median of 60 fps: the GPU examples with 2 to 5 ms of JS work a frame, Parcel
 Replay and Key Points with almost none, since they move on the UI thread. Those two drop a few frames as they move
 (the slowest 40 to 90 ms), more than the others. The emulator draws with
-the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured. The four Calendar screens have not been run on Android yet.
+the Mac's own GPU, so this says nothing yet about a mid-range phone; no physical Android phone has been measured. The four Calendar screens and Dive Log have not been run on Android yet.
 
 What is different on Android:
 
@@ -117,7 +119,7 @@ every half second as `FRAME` lines (`adb logcat | grep FRAME`), so a phone can b
 
 ## NitroUI
 
-The first 16 examples (not Dandelion, Parcel Replay, Key Points or the Calendar screens) also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
+The first 16 examples (not Dandelion, Parcel Replay, Key Points, the Calendar screens or Dive Log) also run on [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0, in [`nitro-ui/`](nitro-ui): React
 with NitroUI's own renderer instead of React Native, with JavaScript on the UI thread. The GPU and simulation code is
 copied unchanged from `src/examples`; the screens around it (views, gestures, the frame loop) are written for NitroUI.
 
@@ -171,7 +173,9 @@ screen stops the loop and destroys the device.
 They are drawn with Skia, and every frame of their motion is worked out on the UI thread from a few Reanimated shared
 values, so no React render happens while they move. The four [Calendar](src/examples/calendar-ink) screens work the
 same way; their ink is three Skia runtime shaders, each a distance field, so a loop can turn into the free times inside
-it, a hold can dry from its edges and a brush stroke can settle into the days' blocks.
+it, a hold can dry from its edges and a brush stroke can settle into the days' blocks. In
+[Dive Log](src/examples/dive-log) a Reanimated frame callback steps the boat, the diver, the water surface (a row of
+damped springs), the splash and the bubbles on the UI thread and records each frame as a Skia picture.
 
 - Some examples update simulation state on the JS thread and use shaders to draw it on the GPU.
 - [Particle Morph](src/examples/particle-morph) runs the per-particle simulation on the GPU. Its
@@ -198,4 +202,6 @@ public domain (Johannes Vermeer, *Girl with a Pearl Earring*; Vincent van Gogh, 
 Commons). The street photo in Fog Glass is by Steven Pisano, CC BY 2.0
 ([`SOURCES.md`](src/examples/fog-glass/assets/photo/SOURCES.md)). The map in Parcel Replay is made from Natural Earth
 (public domain; see [`scripts/parcel-map`](scripts/parcel-map)). The paper's name in Key Points is set in
-Manufacturing Consent, under the SIL Open Font License. The store, the paper, its reporter and the story are made up, and so are the people and events in the Calendar screens.
+Manufacturing Consent, under the SIL Open Font License. The store, the paper, its reporter and the story are made up, and so are the people and events in the Calendar screens and the dive in Dive Log. Dive Log's diver
+is drawn from Quaternius' Universal Animation Library and its boat from Kenney's Watercraft Kit, both CC0
+([`assets`](src/examples/dive-log/assets)).

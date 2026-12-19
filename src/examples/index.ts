@@ -4,6 +4,7 @@ import BubbleMachine from './bubble-machine';
 import { CalendarBrush, CalendarHolds, CalendarLasso, CalendarLens } from './calendar-ink';
 import Crumple from './crumple';
 import Dandelion from './dandelion';
+import DiveLog from './dive-log';
 import FlakeTree from './flake-tree';
 import FogGlass from './fog-glass';
 import Groove from './groove';
@@ -56,4 +57,5 @@ export const EXAMPLES: Example[] = [
   { id: 'calendar-holds', title: 'Calendar Holds', blurb: 'The times offered to Mina sit on the week as wet ink. Her pick comes in: tap Book and it sets into a meeting while the other holds dry off.', ownBack: true, Screen: CalendarHolds },
   { id: 'calendar-brush', title: 'Calendar Brush', blurb: 'Pick a routine at the bottom and brush it across the week: it slides off the events in its way and settles into a block on every free day.', ownBack: true, Screen: CalendarBrush },
   { id: 'calendar-lens', title: 'Calendar Lens', blurb: 'Drag an event and hold still: the time under your finger stretches threefold, so you can drop it to the 5 minutes.', ownBack: true, Screen: CalendarLens },
+  { id: 'dive-log', title: 'Dive Log', blurb: 'A dive’s log page. A pixel diver jumps off the boat, splashes in and swims the logged depth profile while the time, depth and tank pressure follow. Tap the sea to dive again.', ownBack: true, Screen: DiveLog },
 ];

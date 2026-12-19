@@ -41,10 +41,11 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
     <td align="center"><img src="docs/media/calendar-holds.gif" width="180" alt="Calendar Holds"><br><a href="src/examples/calendar-ink"><b>Calendar Holds</b></a></td>
     <td align="center"><img src="docs/media/calendar-brush.gif" width="180" alt="Calendar Brush"><br><a href="src/examples/calendar-ink"><b>Calendar Brush</b></a></td>
     <td align="center"><img src="docs/media/calendar-lens.gif" width="180" alt="Calendar Lens"><br><a href="src/examples/calendar-ink"><b>Calendar Lens</b></a></td>
+    <td align="center"><img src="docs/media/dive-log.gif" width="180" alt="Dive Log"><br><a href="src/examples/dive-log"><b>Dive Log</b></a></td>
   </tr>
 </table>
 
-<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5, Dandelion, Parcel Replay, Key Points와 Calendar 화면들은 iPhone 18 Pro와 iOS 27.2)에서 녹화했습니다.</sub>
+<sub>iOS 시뮬레이터(iPhone 16 Pro, Groove는 iPhone Duo, Lights On과 Tree Refresh는 iOS 18.5, Dandelion, Parcel Replay, Key Points와 Calendar 화면들은 iPhone 18 Pro와 iOS 27.2, Dive Log는 iPhone 18 Pro와 iOS 27.3)에서 녹화했습니다.</sub>
 
 처음 16개 예제는 React Native가 아닌 React 렌더러 NitroUI에서도 실행합니다: [NitroUI](#nitroui).
 
@@ -77,6 +78,7 @@ React Native용 인터랙션 실험 모음입니다. [react-native-webgpu](https
 | [Calendar Holds](src/examples/calendar-ink) | 상대에게 제안한 시간이 젖은 잉크로 놓여 있습니다. 상대가 고른 시간이 오고 Book을 누르면 그 홀드는 회의로 굳고, 나머지는 가장자리부터 말라 사라집니다 |
 | [Calendar Brush](src/examples/calendar-ink) | 루틴(Run, Read, Deep work)을 골라 한 주에 붓으로 칠합니다. 붓질은 가는 길의 일정을 피해 미끄러지고, 비어 있는 날마다 매주 반복되는 일정으로 자리 잡습니다 |
 | [Calendar Lens](src/examples/calendar-ink) | 일정을 끌다가 멈추면 손가락 아래 시간이 3배로 늘어나 5분 눈금이 보이고, 5분 단위로 맞춰집니다. 빨리 움직이면 렌즈가 닫힙니다 |
+| [Dive Log](src/examples/dive-log) | 다이브 로그 페이지의 바다가 그 다이빙을 다시 보여 줍니다. 픽셀 다이버가 보트에서 뛰어들어 물보라를 일으키고, 기록된 수심 그래프를 따라 헤엄칩니다. 기포는 올라갈수록 커지고, 시간과 수심, 공기 차트의 탱크 압력이 함께 따라갑니다. 바다를 누르면 다시 잠수합니다 |
 
 ## 실행
 
@@ -98,7 +100,7 @@ Metro 없이 iOS 시뮬레이터용 Release 빌드: `scripts/build-sim.sh`. Andr
 시험했고, 모든 예제가 중앙값 60fps를 유지했습니다. GPU 예제는 프레임당 JS 작업이 2~5ms이고, Parcel Replay와
 Key Points는 UI 스레드에서 움직여 JS 작업이 거의 없습니다. 이 둘은 움직이는 동안 다른 예제보다 프레임을 조금 더
 놓칩니다(가장 느린 프레임 40~90ms). 다만 에뮬레이터는 Mac의 GPU로
-그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다. Calendar 화면 네 개는 아직 Android에서 실행해 보지 않았습니다.
+그리기 때문에 중급 Android 폰의 성능을 보여 주지는 않습니다. 실제 Android 폰에서는 아직 측정하지 않았습니다. Calendar 화면 네 개와 Dive Log는 아직 Android에서 실행해 보지 않았습니다.
 
 Android에서 달라지는 점:
 
@@ -118,7 +120,7 @@ Android에서 달라지는 점:
 
 ## NitroUI
 
-처음 16개 예제(Dandelion, Parcel Replay, Key Points, Calendar 화면 제외)를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
+처음 16개 예제(Dandelion, Parcel Replay, Key Points, Calendar 화면, Dive Log 제외)를 [NitroUI](https://github.com/margelo/nitro-ui) 0.3.0에서도 실행합니다([`nitro-ui/`](nitro-ui)).
 NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScript를 UI 스레드에서 실행합니다. GPU·시뮬레이션 코드는
 `src/examples`에서 그대로 복사했고, 그 둘레의 화면(뷰, 제스처, 프레임 루프)은 NitroUI에 맞게 새로 썼습니다.
 
@@ -172,6 +174,8 @@ NitroUI는 React Native 대신 자체 렌더러로 React를 그리고, JavaScrip
 Skia로 그리고, 움직임의 모든 프레임을 Reanimated 공유 값 몇 개로 UI 스레드에서 계산하므로 움직이는 동안 React 렌더가
 일어나지 않습니다. [Calendar](src/examples/calendar-ink) 화면 네 개도 같은 방식입니다. 잉크는 Skia 런타임 셰이더 세 개이고
 각각 거리장이라서, 고리가 그 안의 빈 시간으로 바뀌고, 홀드가 가장자리부터 마르고, 붓질이 날마다의 블록으로 자리 잡을 수 있습니다.
+[Dive Log](src/examples/dive-log)는 Reanimated 프레임 콜백이 보트, 다이버, 수면(감쇠 스프링 한 줄), 물보라, 기포를 UI 스레드에서
+움직이고, 프레임마다 Skia 픽처로 기록합니다.
 
 - 일부 예제는 JS 스레드에서 시뮬레이션 상태를 갱신하고 GPU 셰이더로 그립니다.
 - [Particle Morph](src/examples/particle-morph)는 입자별 시뮬레이션을 GPU에서 실행합니다.
@@ -196,4 +200,6 @@ GPU 컴퓨트 패스와 렌더 패스의 실행 시간을 각각 측정합니다
 (요하네스 페르메이르 〈진주 귀걸이를 한 소녀〉, 빈센트 반 고흐 〈별이 빛나는 밤〉, Wikimedia Commons). Fog Glass의 거리 사진은
 Steven Pisano의 작품이며 CC BY 2.0입니다 ([`SOURCES.md`](src/examples/fog-glass/assets/photo/SOURCES.md)). Parcel Replay의
 지도는 Natural Earth(퍼블릭 도메인, [`scripts/parcel-map`](scripts/parcel-map) 참고)로 만들었습니다. Key Points의 신문
-이름은 Manufacturing Consent 폰트(SIL Open Font License)로 썼습니다. 가게, 신문, 기자, 기사와 Calendar 화면의 사람과 일정도 모두 지어낸 것입니다.
+이름은 Manufacturing Consent 폰트(SIL Open Font License)로 썼습니다. 가게, 신문, 기자, 기사와 Calendar 화면의 사람과 일정, Dive Log의 다이빙도 모두 지어낸 것입니다.
+Dive Log의 다이버는 Quaternius의 Universal Animation Library, 보트는 Kenney의 Watercraft Kit으로 만들었고 둘 다 CC0입니다
+([`assets`](src/examples/dive-log/assets)).
