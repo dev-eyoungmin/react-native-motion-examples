@@ -17,6 +17,7 @@ import KeyPoints from './key-points';
 import LightsOn from './lights-on';
 import ParcelReplay from './parcel-replay';
 import ParticleMorph from './particle-morph';
+import SleighCard from './sleigh-card';
 import SoapFilm from './soap-film';
 import TreeRefresh from './tree-refresh';
 import WallClimber from './wall-climber';
@@ -58,4 +59,5 @@ export const EXAMPLES: Example[] = [
   { id: 'calendar-brush', title: 'Calendar Brush', blurb: 'Pick a routine at the bottom and brush it across the week: it slides off the events in its way and settles into a block on every free day.', ownBack: true, Screen: CalendarBrush },
   { id: 'calendar-lens', title: 'Calendar Lens', blurb: 'Drag an event and hold still: the time under your finger stretches threefold, so you can drop it to the 5 minutes.', ownBack: true, Screen: CalendarLens },
   { id: 'dive-log', title: 'Dive Log', blurb: 'A dive’s log page. A pixel diver jumps off the boat, splashes in and swims the logged depth profile while the time, depth and tank pressure follow. Tap the sea to dive again.', ownBack: true, Screen: DiveLog },
+  { id: 'sleigh-card', title: 'Sleigh Card', blurb: 'A holiday card. Type your name and tap done: a pen letters it in gold ink, the gold fills the reindeer pressed into the card, and the team gallops off past the moon and lands home again.', dark: true, Screen: SleighCard },
 ];
